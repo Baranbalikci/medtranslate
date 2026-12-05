@@ -5,8 +5,8 @@ export const LANGUAGES = [
   { code: 'en', name: 'English', native: 'English', bcp47: 'en-GB', dir: 'ltr', region: 'europe' },
   { code: 'de', name: 'German', native: 'Deutsch', bcp47: 'de-DE', dir: 'ltr', region: 'europe' },
   { code: 'fr', name: 'French', native: 'Français', bcp47: 'fr-FR', dir: 'ltr', region: 'europe' },
-  { code: 'es', name: 'Spanish', native: 'Español', bcp47: 'es-ES', dir: 'ltr', region: 'europe' },
-  { code: 'pt', name: 'Portuguese', native: 'Português', bcp47: 'pt-BR', dir: 'ltr', region: 'europe' },
+  { code: 'es', name: 'Spanish (Latin America)', native: 'Español', bcp47: 'es-419', dir: 'ltr', region: 'americas' },
+  { code: 'pt', name: 'Portuguese (Brazil)', native: 'Português', bcp47: 'pt-BR', dir: 'ltr', region: 'americas' },
   { code: 'it', name: 'Italian', native: 'Italiano', bcp47: 'it-IT', dir: 'ltr', region: 'europe' },
   { code: 'nl', name: 'Dutch', native: 'Nederlands', bcp47: 'nl-NL', dir: 'ltr', region: 'europe' },
   { code: 'pl', name: 'Polish', native: 'Polski', bcp47: 'pl-PL', dir: 'ltr', region: 'europe' },
@@ -83,7 +83,8 @@ export const COUNTRIES = [
   ['SN', 'Senegal'], ['CM', 'Cameroon'], ['CI', "Côte d'Ivoire"], ['CD', 'DR Congo'], ['MZ', 'Mozambique'], ['AO', 'Angola'],
   ['ZM', 'Zambia'], ['ZW', 'Zimbabwe'], ['MW', 'Malawi'], ['SO', 'Somalia'], ['SD', 'Sudan'], ['TN', 'Tunisia'], ['DZ', 'Algeria'],
   ['PE', 'Peru'], ['BO', 'Bolivia'], ['PY', 'Paraguay'], ['HT', 'Haiti'], ['PK', 'Pakistan'], ['BD', 'Bangladesh'], ['NP', 'Nepal'], ['MM', 'Myanmar'],
-  ['PH', 'Philippines'], ['TH', 'Thailand'], ['MY', 'Malaysia'], ['IR', 'Iran'], ['RO', 'Romania'], ['RU', 'Russia'], ['MG', 'Madagascar'], ['BW', 'Botswana'], ['ER', 'Eritrea'],
+  ['CL', 'Chile'], ['EC', 'Ecuador'], ['VE', 'Venezuela'], ['GT', 'Guatemala'], ['CU', 'Cuba'], ['DO', 'Dominican Republic'], ['HN', 'Honduras'],
+  ['SV', 'El Salvador'], ['NI', 'Nicaragua'], ['CR', 'Costa Rica'], ['PA', 'Panama'], ['UY', 'Uruguay'], ['PH', 'Philippines'], ['TH', 'Thailand'], ['MY', 'Malaysia'], ['IR', 'Iran'], ['RO', 'Romania'], ['RU', 'Russia'], ['MG', 'Madagascar'], ['BW', 'Botswana'], ['ER', 'Eritrea'],
 ];
 export const COUNTRY_CODES = new Set(COUNTRIES.map((c) => c[0]));
 
@@ -95,6 +96,7 @@ export const COUNTRY_LANGS = {
   ZM: ['ny', 'en'], ZW: ['sn', 'en'], MW: ['ny', 'en'], MG: ['mg', 'fr'], BW: ['tn', 'en'], ZA: ['zu', 'xh', 'af', 'tn', 'en'],
   EG: ['ar'], SD: ['ar', 'en'], TN: ['ar', 'fr'], DZ: ['ar', 'fr'], MA: ['ar', 'fr'], SA: ['ar'], AE: ['ar', 'en'], TR: ['tr', 'ku'], IR: ['fa', 'ku'],
   PE: ['qu', 'ay', 'es'], BO: ['qu', 'ay', 'gn', 'es'], PY: ['gn', 'es'], HT: ['ht', 'fr'], BR: ['pt'], MX: ['es'], CO: ['es'], AR: ['es'],
+  CL: ['es'], EC: ['es', 'qu'], VE: ['es'], GT: ['es'], CU: ['es'], DO: ['es'], HN: ['es'], SV: ['es'], NI: ['es'], CR: ['es'], PA: ['es'], UY: ['es'],
   IN: ['hi', 'bn', 'ta', 'ur', 'en'], PK: ['ur', 'en'], BD: ['bn'], NP: ['ne', 'en'], MM: ['my'], TH: ['th'], VN: ['vi'], ID: ['id'], MY: ['ms', 'en'], PH: ['tl', 'en'],
   CN: ['zh'], JP: ['ja'], KR: ['ko'],
   DE: ['de'], AT: ['de'], CH: ['de', 'fr', 'it'], FR: ['fr'], ES: ['es'], IT: ['it'], PT: ['pt'], NL: ['nl'], BE: ['nl', 'fr'], PL: ['pl'], RO: ['ro'], GR: ['el'],

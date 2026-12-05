@@ -5,13 +5,13 @@ import { post } from '../api.js';
 const safeNext = (n) => (n && n.startsWith('/') && !n.startsWith('//') ? n : '/account');
 
 // "Welcome" in the launch languages (rotates on the side panel).
-const GREET = [['Welcome', 'English'], ['Karibu', 'Kiswahili'], ['Barka da zuwa', 'Hausa'], ['Ẹ káàbọ̀', 'Yorùbá'], ['Nnọọ', 'Igbo'],
-  ['Bienvenue', 'Français'], ['أهلاً وسهلاً', 'العربية'], ['Bem-vindo', 'Português'], ['Bienvenido', 'Español'], ['Willkommen', 'Deutsch']];
+const GREET = [['Bienvenido', 'Español'], ['Bem-vindo', 'Português'], ['Welcome', 'English'], ['Bienvenida', 'Español'],
+  ['Boas-vindas', 'Português'], ['Bienvenue', 'Français'], ['Willkommen', 'Deutsch']];
 // One sentence from the free demo course, as released in the sample translations.
 const SUBS = [
   ['EN', 'Check capillary glucose immediately, because hypoglycaemia can mimic a stroke.'],
-  ['SW', 'Pima sukari ya damu ya kidole mara moja, kwa sababu sukari ya chini inaweza kuiga kiharusi.'],
-  ['DE', 'Bestimmen Sie sofort den Kapillarblutzucker, denn eine Hypoglykämie kann einen Schlaganfall imitieren.'],
+  ['ES', 'Compruebe de inmediato la glucemia capilar, porque la hipoglucemia puede simular un ictus.'],
+  ['PT', 'Verifique imediatamente a glicemia capilar, pois a hipoglicemia pode simular um AVC.'],
 ];
 
 function side(isRegister) {
@@ -30,7 +30,7 @@ function side(isRegister) {
       </div>
     </div>
     <ul class="as-facts">
-      <li>${icon('globe', 16)}<span><b>11</b> languages · Nigeria &amp; Kenya first</span></li>
+      <li>${icon('globe', 16)}<span><b>Español</b> &amp; <b>Português</b> first · more languages to come</span></li>
       <li>${icon('shield', 16)}<span>Licensed courses, transparent AI labels</span></li>
       <li>${icon('lock', 16)}<span>Privacy by design · export or delete anytime</span></li>
     </ul>
@@ -86,7 +86,7 @@ export default function authView(ctx) {
             </fieldset>
             <fieldset class="reg-step" data-step="2">
               <label class="field fx-field"><span>Country</span><span class="input-ic">${icon('globe', 17)}<select name="country" required><option value="">Select…</option>
-                ${launch.length ? html`<optgroup label="Launch countries">${m.countries.filter((x) => launch.includes(x.code)).map((x) => html`<option value="${x.code}">${x.name}</option>`)}</optgroup><optgroup label="All countries">${others.map((x) => html`<option value="${x.code}">${x.name}</option>`)}</optgroup>`
+                ${launch.length ? html`<optgroup label="Latin America">${m.countries.filter((x) => launch.includes(x.code)).map((x) => html`<option value="${x.code}">${x.name}</option>`)}</optgroup><optgroup label="All countries">${others.map((x) => html`<option value="${x.code}">${x.name}</option>`)}</optgroup>`
                   : m.countries.map((x) => html`<option value="${x.code}">${x.name}</option>`)}</select></span></label>
               <div class="field"><span>Preferred language <small>(subtitles, voice and website)</small></span>
                 <div class="chips" role="radiogroup" aria-label="Preferred language">${m.languages.map((l) => html`<label class="chip-r"><input type="radio" name="preferredLanguage" value="${l.code}" ${l.code === (m.languages.some((x) => x.code === browserLang) ? browserLang : 'en') ? 'checked' : ''}><span>${l.native}</span></label>`)}</div></div>

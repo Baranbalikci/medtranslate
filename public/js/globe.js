@@ -1,6 +1,6 @@
 // Dotted, rotating globe with glowing connection arcs (canvas 2D, no dependencies).
-// Land dots come from a real 2° land mask. Africa and the Americas are lit up in
-// warm amber (the regions this platform is built for); arcs fly from the hub to
+// Land dots come from a real 2° land mask. Latin America is lit up in warm amber
+// (the launch region); arcs fly from the hub to
 // them, each ending in a pulsing node that carries a greeting in the local language.
 import { LAND } from './landmask.js';
 
@@ -16,15 +16,13 @@ function decodeMask() {
 
 export const HUB = { lat: 52.5, lon: 13.4 }; // Berlin
 export const NODES = [
-  // Launch countries (warm): Kenya and Nigeria.
-  { name: 'Nairobi', lat: -1.3, lon: 36.8, text: 'Karibu', warm: 1 },
-  { name: 'Lagos', lat: 6.5, lon: 3.4, text: 'Ẹ káàbọ̀', warm: 1 },
-  { name: 'Kano', lat: 12.0, lon: 8.5, text: 'Sannu da zuwa', warm: 1 },
+  // Focus languages (warm): Spanish and Portuguese across Latin America.
+  { name: 'São Paulo', lat: -23.5, lon: -46.6, text: 'Bem-vindo', warm: 1 },
+  { name: 'Mexico City', lat: 19.4, lon: -99.1, text: 'Bienvenido', warm: 1 },
+  { name: 'Lima', lat: -12.0, lon: -77.0, text: 'Bienvenidos', warm: 1 },
+  { name: 'Bogotá', lat: 4.7, lon: -74.1, text: 'Bienvenida', warm: 1 },
   // Established languages.
-  { name: 'Dakar', lat: 14.7, lon: -17.4, text: 'Bienvenue', warm: 0 },
-  { name: 'São Paulo', lat: -23.5, lon: -46.6, text: 'Bem-vindo', warm: 0 },
-  { name: 'Bogotá', lat: 4.7, lon: -74.1, text: 'Bienvenido', warm: 0 },
-  { name: 'Cairo', lat: 30.0, lon: 31.2, text: 'أهلاً وسهلاً', warm: 0 },
+  { name: 'Paris', lat: 48.9, lon: 2.35, text: 'Bienvenue', warm: 0 },
 ];
 
 /**
@@ -38,7 +36,7 @@ export function createGlobe(canvas, opts = {}) {
   const speed = opts.speed ?? 0.0045;
   const showLabels = opts.labels !== false;
   let w = 0; let h = 0; let r = 0; let dpr = 1;
-  let rot = rad(-15);          // longitude at the centre of the view
+  let rot = rad(-55);          // longitude at the centre of the view (Latin America first)
   let target = null;           // eased rotation target
   let drag = null; let vel = 0;
   let raf = 0; let visible = true; let t0 = performance.now();
@@ -52,10 +50,9 @@ export function createGlobe(canvas, opts = {}) {
     for (let x = 0; x < LAND.w; x += step) {
       if (!isLand(x, y)) continue;
       const lon = -180 + (x + 0.5) * (360 / LAND.w);
-      // Africa and Latin America glow warm.
-      const africa = lon > -20 && lon < 52 && lat > -36 && lat < 38;
+      // Latin America glows warm.
       const latam = lon > -82 && lon < -34 && lat > -56 && lat < 14;
-      pts.push({ lat: rad(lat), lon: rad(lon), warm: africa || latam ? 1 : 0, tw: Math.random() * 6.28 });
+      pts.push({ lat: rad(lat), lon: rad(lon), warm: latam ? 1 : 0, tw: Math.random() * 6.28 });
     }
   }
 

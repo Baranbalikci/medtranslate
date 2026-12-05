@@ -7,7 +7,7 @@ import { signMediaPath } from '../services/media.js';
 import { translationStatus, translateCues, translateStrings, ProviderNotConnectedError } from '../services/translation.js';
 import crypto from 'node:crypto';
 import { paymentMode } from '../services/payments.js';
-import { launchLanguages, isLaunchLanguage, LAUNCH_COUNTRIES, ESTABLISHED_LANGUAGES } from '../launch.js';
+import { launchLanguages, isLaunchLanguage, LAUNCH_COUNTRIES, ESTABLISHED_LANGUAGES, FOCUS_LANGUAGES } from '../launch.js';
 import { mailConnected } from '../services/mail.js';
 import { HttpError, notFound, bad, str, email, oneOf, rateLimit } from '../http.js';
 
@@ -42,7 +42,7 @@ export function registerPublicRoutes(r) {
       languages: LANGUAGES.filter((l) => isLaunchLanguage(l.code)).map((l) => ({ ...l, live: live.has(l.code) })),
       regions: REGIONS.filter(([code]) => LANGUAGES.some((l) => l.region === code && isLaunchLanguage(l.code))).map(([code, name]) => ({ code, name })),
       countries: COUNTRIES.map(([code, name]) => ({ code, name, languages: (COUNTRY_LANGS[code] || []).filter(isLaunchLanguage) })).sort((a, b) => a.name.localeCompare(b.name)),
-      launch: launchLanguages() === '*' ? null : { countries: LAUNCH_COUNTRIES.map((c) => ({ ...c, languages: c.languages.filter(isLaunchLanguage) })), established: ESTABLISHED_LANGUAGES.filter(isLaunchLanguage) },
+      launch: launchLanguages() === '*' ? null : { countries: LAUNCH_COUNTRIES.map((c) => ({ ...c, languages: c.languages.filter(isLaunchLanguage) })), focus: FOCUS_LANGUAGES.filter(isLaunchLanguage), established: ESTABLISHED_LANGUAGES.filter(isLaunchLanguage) },
       professions: PROFESSIONS,
       specialties, topics, providers, plans, focus: focusInfo,
       integrations: {

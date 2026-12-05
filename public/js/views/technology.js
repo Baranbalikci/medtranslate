@@ -7,7 +7,8 @@ const SENT = {
   en: 'Check capillary glucose immediately, because hypoglycaemia can mimic a stroke and is easily corrected.',
   tr: [
     ['de', 'Deutsch', 'Bestimmen Sie sofort den Kapillarblutzucker, denn eine Hypoglykämie kann einen Schlaganfall imitieren und ist leicht zu korrigieren.'],
-    ['sw', 'Kiswahili', 'Pima sukari ya damu ya kidole mara moja, kwa sababu sukari ya chini inaweza kuiga kiharusi na hurekebishwa kwa urahisi.'],
+    ['es', 'Español', 'Compruebe de inmediato la glucemia capilar, porque la hipoglucemia puede simular un ictus y se corrige fácilmente.'],
+    ['pt', 'Português', 'Verifique imediatamente a glicemia capilar, pois a hipoglicemia pode simular um AVC e é facilmente corrigida.'],
   ],
 };
 
@@ -33,7 +34,7 @@ const pipelineSvg = () => html`<svg class="tech-pipe" viewBox="0 0 560 300" role
       <text y="4" text-anchor="middle" fill="#CFFAFE" font-size="12" font-weight="700">${String(i + 1).padStart(2, '0')}</text>
       <text y="48" text-anchor="middle" fill="#E2E8F0" font-size="12.5" font-weight="600">${t}</text></g>`)}
   <g class="tp-fan" transform="translate(440 120)">
-    ${[['DE', -78], ['SW', -50], ['AR', -22], ['QU', 6], ['HI', 34], ['AM', 62]].map(([l, y], i) => html`<g style="--i:${i}"><path d="M0 0 C 30 0, 30 ${y + 100} 56 ${y + 100}" stroke="rgba(167,243,208,.45)" fill="none" stroke-width="1.2"/><rect x="56" y="${y + 90}" width="38" height="20" rx="10" fill="rgba(255,255,255,.07)" stroke="rgba(255,255,255,.2)"/><text x="75" y="${y + 104}" text-anchor="middle" fill="#E2E8F0" font-size="10.5" font-weight="700">${l}</text></g>`)}
+    ${[['ES', -78], ['PT', -50], ['FR', -22], ['DE', 6], ['EN', 34], ['…', 62]].map(([l, y], i) => html`<g style="--i:${i}"><path d="M0 0 C 30 0, 30 ${y + 100} 56 ${y + 100}" stroke="rgba(167,243,208,.45)" fill="none" stroke-width="1.2"/><rect x="56" y="${y + 90}" width="38" height="20" rx="10" fill="rgba(255,255,255,.07)" stroke="rgba(255,255,255,.2)"/><text x="75" y="${y + 104}" text-anchor="middle" fill="#E2E8F0" font-size="10.5" font-weight="700">${l}</text></g>`)}
   </g>
   <g transform="translate(40 250)" fill="#8FA1BA" font-size="11"><text>one licensed source</text><text x="480" text-anchor="end">every language released on its own</text></g>
 </svg>`;

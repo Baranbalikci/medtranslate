@@ -1,21 +1,31 @@
 // Launch scope for languages and countries.
 //
 // The platform knows ~50 languages, but at launch only a curated set is offered publicly:
-//   • established languages with mature, well-tested AI translation (en, fr, es, pt, de, ar)
-//   • the main languages of the two launch countries, Nigeria and Kenya
-//     (Hausa, Yorùbá, Igbo, Nigerian Pidgin · Kiswahili; English is official in both).
+//   • focus languages: Spanish (neutral Latin-American, es-419) and Brazilian Portuguese —
+//     mature, well-tested AI translation and the languages of most of Latin America;
+//   • a few established languages with equally mature translation (English, French, German).
 // Every other language stays in the system but is hidden and refused by the translation
 // endpoints until an admin widens the set (Admin → Specialties & providers → Launch languages)
 // or the LAUNCH_LANGUAGES environment variable overrides it ("*" = all languages).
 import { getSetting } from './db.js';
 import { LANGUAGE_CODES } from './languages.js';
 
-export const ESTABLISHED_LANGUAGES = ['en', 'fr', 'es', 'pt', 'de', 'ar'];
+export const FOCUS_LANGUAGES = ['es', 'pt'];
+export const ESTABLISHED_LANGUAGES = ['en', 'fr', 'de'];
+// Countries listed first at registration (Spanish- and Portuguese-speaking Latin America).
 export const LAUNCH_COUNTRIES = [
-  { code: 'NG', name: 'Nigeria', languages: ['en', 'ha', 'yo', 'ig', 'pcm'] },
-  { code: 'KE', name: 'Kenya', languages: ['sw', 'en'] },
+  { code: 'BR', name: 'Brazil', languages: ['pt'] },
+  { code: 'MX', name: 'Mexico', languages: ['es'] },
+  { code: 'CO', name: 'Colombia', languages: ['es'] },
+  { code: 'AR', name: 'Argentina', languages: ['es'] },
+  { code: 'PE', name: 'Peru', languages: ['es', 'qu', 'ay'] },
+  { code: 'CL', name: 'Chile', languages: ['es'] },
+  { code: 'EC', name: 'Ecuador', languages: ['es', 'qu'] },
+  { code: 'BO', name: 'Bolivia', languages: ['es', 'qu', 'ay', 'gn'] },
+  { code: 'GT', name: 'Guatemala', languages: ['es'] },
+  { code: 'PY', name: 'Paraguay', languages: ['es', 'gn'] },
 ];
-export const DEFAULT_LAUNCH_LANGUAGES = [...new Set([...ESTABLISHED_LANGUAGES, ...LAUNCH_COUNTRIES.flatMap((c) => c.languages)])];
+export const DEFAULT_LAUNCH_LANGUAGES = ['en', ...FOCUS_LANGUAGES, 'fr', 'de'];
 
 const parse = (v) => {
   if (v == null) return null;

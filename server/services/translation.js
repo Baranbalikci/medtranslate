@@ -28,9 +28,10 @@ export async function translationStatus() {
 
 export class ProviderNotConnectedError extends Error {}
 
-// Language-specific guidance for the launch languages (Nigeria, Kenya and the established set).
-// In Nigeria and Kenya clinical training is in English, so clinicians mix in English medical terms;
-// translations follow that real usage instead of forcing rare or invented local terms.
+// Language-specific guidance. Focus at launch: Latin-American Spanish and Brazilian Portuguese
+// (regional clinical usage, not Spain/Portugal defaults). Notes for African languages are kept for
+// later expansion: there clinical training is in English, so translations keep the English medical
+// terms clinicians actually use instead of forcing rare or invented local terms.
 export const LANGUAGE_NOTES = {
   sw: 'Kiswahili: standard Kiswahili as used in Kenyan and Tanzanian health services. Use established Kiswahili medical words where clinicians and nurses actually use them; otherwise keep the English medical term (e.g. ECG, CT, sepsis) and explain it briefly in Kiswahili at first mention. Natural Kenyan clinical register, not literary.',
   ha: 'Hausa: standard (Kano) Hausa in Latin (Boko) script with the hooked letters ɓ, ɗ, ƙ and ʼy — never Ajami. Nigerian clinicians use many English medical terms; keep them where no common Hausa term exists, with a short Hausa explanation at first mention.',
@@ -38,9 +39,9 @@ export const LANGUAGE_NOTES = {
   ig: 'Igbo: Standard Igbo (Igbo Izugbe) with the dotted vowels ị, ọ, ụ and ṅ; add tone marks only where needed to avoid ambiguity. Keep English medical terms that Nigerian clinicians use when no established Igbo term exists, with a brief Igbo explanation at first mention.',
   pcm: 'Nigerian Pidgin (Naijá): write it the way it is widely written today (e.g. BBC News Pidgin style), plain and spoken. Medical terms, drug names, numbers and units stay in standard English.',
   ar: 'Arabic: Modern Standard Arabic as used in medical teaching across the Arab world; keep Latin abbreviations (ECG, CT, STEMI) where customary and Western digits for doses and numbers.',
-  fr: 'French: terminology used by francophone clinicians (also in West and Central Africa); standard metropolitan spelling.',
-  pt: 'Portuguese: neutral Portuguese understandable in Brazil, Portugal and Lusophone Africa; prefer terms common to all.',
-  es: 'Spanish: neutral Latin-American-friendly Spanish understood across Spanish-speaking countries.',
+  fr: 'French: terminology used by francophone clinicians; standard spelling.',
+  pt: 'Portuguese: Brazilian Portuguese (pt-BR) in the register of Brazilian emergency teaching. Use "você" and Brazilian spelling and vocabulary (equipe, tela, pronto-socorro, sala de emergência, eletrocardiograma (ECG), infarto agudo do miocárdio, AVC, sepse, glicemia capilar), never European Portuguese forms (equipa, ecrã, enfarte). Keep established Brazilian abbreviations (SAMU, UPA, UTI) when the source refers to the equivalent service. Never change values or units.',
+  es: 'Spanish: neutral Latin-American Spanish (es-419) that reads naturally from Mexico to Argentina. Address the learner with "usted", never "vosotros"; avoid Spain-only words (ordenador, móvil, coger) and country-specific slang. Use the clinical terms Latin-American emergency teams actually use (servicio de urgencias / emergencias, triaje, electrocardiograma (ECG), infarto agudo de miocardio, ataque cerebrovascular / ACV, sepsis, glucemia capilar). Drug names as INN in Spanish (paracetamol/acetaminofén at first mention where both are common). Decimal comma or point exactly as in the source numbers: never change values or units.',
   de: 'German: terminology as used by German-speaking emergency physicians (e.g. Notaufnahme, Schockraum).',
 };
 

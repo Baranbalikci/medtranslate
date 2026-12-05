@@ -16,8 +16,12 @@ Translate MEANING, not words:
 - Keep ECG leads (V1–V9), units and customary abbreviations (ECG, CT, STEMI, MAP). Similar length to the source (up to ~20% longer is fine).
 Output: one JSON object per line, exactly {"i": <cue index>, "t": "<translation>"}, only for the cues under "Cues", in the given order, and nothing else.`;
 
-// Same language notes as the server (launch languages: Nigeria, Kenya, established set).
+// Same language notes as the server (focus: Latin-American Spanish and Brazilian Portuguese).
 const NOTES = {
+  es: 'Neutral Latin-American Spanish (es-419), "usted", no Spain-only words (ordenador, móvil, vosotros); clinical terms Latin-American emergency teams use (servicio de urgencias, triaje, ECG, infarto agudo de miocardio, ACV, glucemia capilar).',
+  pt: 'Brazilian Portuguese (pt-BR), "você", Brazilian vocabulary (equipe, pronto-socorro, sala de emergência, ECG, infarto agudo do miocárdio, AVC, sepse, glicemia capilar), never European forms (equipa, ecrã, enfarte).',
+  fr: 'French as used by francophone clinicians; standard spelling.',
+  de: 'German as used by German-speaking emergency physicians (Notaufnahme, Schockraum).',
   sw: 'Standard Kiswahili as used in Kenyan health services; keep English medical terms clinicians actually use (ECG, CT, sepsis) where no common Kiswahili word exists, briefly explained at first mention.',
   ha: 'Standard (Kano) Hausa in Latin script with ɓ, ɗ, ƙ, ʼy (never Ajami); keep English medical terms Nigerian clinicians use where no common Hausa term exists.',
   yo: 'Standard Yorùbá with complete tone marks and under-dots (ẹ, ọ, ṣ) on every word; keep English medical terms Nigerian clinicians use where no established Yorùbá term exists.',

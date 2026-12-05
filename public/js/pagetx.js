@@ -7,7 +7,7 @@ import { whenIdle } from './priority.js';
 import { prefs, state } from './store.js';
 import { html, icon, esc } from './ui.js';
 
-const SKIP = 'script,style,noscript,code,pre,.mono,[data-notranslate],select,.p-tag,.p-toast,.p-time,#tp-status,#tp-note,.p-subs,.tp-body,.lname,.lm-search,.tv-sub,.tv-langs,.marquee,.africa-langs,.lchip,.lang-pill,.lang-chip,#tx-pill,.tx-chooser,.logo';
+const SKIP = 'script,style,noscript,code,pre,.mono,[data-notranslate],select,.p-tag,.p-toast,.p-time,#tp-status,#tp-note,.p-subs,.tp-body,.lname,.lm-search,.tv-sub,.tv-langs,.marquee,.launch-langs,.lchip,.lang-pill,.lang-chip,#tx-pill,.tx-chooser,.logo';
 const ATTRS = ['placeholder', 'aria-label', 'title'];
 const LETTER = /\p{L}{2,}/u;
 
@@ -177,7 +177,7 @@ function updateHeaderButton() {
   document.documentElement.toggleAttribute('data-rtl', langMeta(lang)?.dir === 'rtl');
 }
 
-const GREETINGS = [['en', 'Medicine speaks every language'], ['sw', 'Tiba inazungumza kila lugha'], ['fr', 'La médecine parle toutes les langues'], ['ar', 'الطب يتحدث كل اللغات'], ['ha', 'Likitanci yana magana da kowane harshe'], ['es', 'La medicina habla todos los idiomas'], ['pt', 'A medicina fala todas as línguas'], ['de', 'Medizin spricht jede Sprache']];
+const GREETINGS = [['en', 'Medicine speaks every language'], ['es', 'La medicina habla todos los idiomas'], ['pt', 'A medicina fala todas as línguas'], ['fr', 'La médecine parle toutes les langues'], ['de', 'Medizin spricht jede Sprache']];
 
 const REGION_LABEL = { africa: 'Africa', americas: 'Americas', mena: 'Middle East & N. Africa', asia: 'Asia', europe: 'Europe' };
 
@@ -188,7 +188,7 @@ function recommended() {
     const l = m.languages.find((x) => x.code === code);
     if (l && !seen.has(code)) { seen.add(code); out.push(l); }
   }
-  for (const code of ['en', 'sw', 'ha', 'yo']) { const l = m.languages.find((x) => x.code === code); if (l && !seen.has(code) && out.length < 4) { seen.add(code); out.push(l); } }
+  for (const code of ['es', 'pt', 'en', 'fr']) { const l = m.languages.find((x) => x.code === code); if (l && !seen.has(code) && out.length < 4) { seen.add(code); out.push(l); } }
   return out.slice(0, 4);
 }
 
@@ -200,7 +200,11 @@ export function openChooser({ firstVisit = false } = {}) {
   wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-modal', 'true'); wrap.setAttribute('aria-label', 'Choose your language');
   const tile = (l, big = false) => html`<button type="button" data-pick="${l.code}" class="lt ${l.code === lang ? 'on' : ''} ${big ? 'big' : ''} ${l.live ? 'ready' : ''}" data-region="${l.region}" data-search="${`${l.native} ${l.name} ${l.code}`.toLowerCase()}" dir="${l.dir}">
       <b>${l.native}</b><small>${l.name}</small><i class="dot" title="${l.live ? 'Subtitles and voice ready' : 'Live AI translation'}"></i></button>`;
-  const rec = recommended();
+  // Small launch set: no separate "recommended" block, just all languages with the focus languages first.
+  const few = m.languages.length <= 8;
+  const rec = few ? [] : recommended();
+  const focusFirst = (m.launch?.focus || []);
+  const ordered = [...m.languages].sort((a, b) => (focusFirst.includes(b.code) - focusFirst.includes(a.code)));
   wrap.innerHTML = String(html`
     <div class="txc-aurora" aria-hidden="true"></div>
     <div class="txc-stage">
@@ -208,11 +212,11 @@ export function openChooser({ firstVisit = false } = {}) {
         <div class="txc-brand"><svg width="28" height="28" viewBox="0 0 32 32"><defs><linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0EA5E9"/><stop offset="1" stop-color="#22D3EE"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="#0A1A33" stroke="rgba(255,255,255,.18)"/><path d="M9 21V11l7 6 7-6v10" fill="none" stroke="url(#cg)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="25" cy="8" r="2.4" fill="#22D3EE"/></svg><span>Med<b>Translate</b></span></div>
         <div class="txc-globe"><canvas id="txc-canvas"></canvas></div>
         <div class="txc-greet">${GREETINGS.map(([c, t], i) => html`<span style="--i:${i}" dir="${c === 'ar' ? 'rtl' : 'ltr'}">${t}</span>`)}</div>
-        <div class="txc-facts"><span><b>${m.languages.length}</b> languages</span><span><b>Nigeria</b> &amp; <b>Kenya</b> first</span><span><b>AI</b> subtitles · voice · website</span></div>
+        <div class="txc-facts"><span><b>${m.languages.length}</b> languages</span><span><b>Español</b> &amp; <b>Português</b> first</span><span><b>AI</b> subtitles · voice · website</span></div>
       </section>
       <section class="txc-right">
         <header>
-          <span class="txc-kicker">Welcome · Karibu · Bienvenue · مرحبا · Bem-vindo</span>
+          <span class="txc-kicker">Bienvenido · Bem-vindo · Welcome · Bienvenue · Willkommen</span>
           <h2>Choose your language</h2>
           <p>Menus, pages and course texts are translated by AI. Lectures play with subtitles and, where available, an AI voice.</p>
           <label class="txc-search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" placeholder="Search ${m.languages.length} languages…" aria-label="Search languages" autocomplete="off"><kbd>↵</kbd></label>
@@ -222,8 +226,8 @@ export function openChooser({ firstVisit = false } = {}) {
           </div>
         </header>
         <div class="txc-list">
-          <div class="txc-block" data-block="rec"><h3>Recommended for you</h3><div class="txc-rec">${rec.map((l) => tile(l, true))}</div></div>
-          <div class="txc-block" data-block="all"><div class="txc-grid">${m.languages.map((l) => tile(l))}</div></div>
+          <div class="txc-block" data-block="rec" ${few ? 'hidden' : ''}><h3>Recommended for you</h3><div class="txc-rec">${rec.map((l) => tile(l, true))}</div></div>
+          <div class="txc-block" data-block="all"><div class="txc-grid ${few ? 'few' : ''}">${ordered.map((l) => tile(l, few && focusFirst.includes(l.code)))}</div></div>
           <p class="txc-empty" hidden>No language found. Try another spelling.</p>
         </div>
         <footer>
@@ -243,7 +247,7 @@ export function openChooser({ firstVisit = false } = {}) {
     const n = input.value.trim().toLowerCase();
     let any = 0;
     wrap.querySelectorAll('.txc-grid .lt').forEach((b) => { const show = (tab === 'all' || b.dataset.region === tab) && (!n || b.dataset.search.includes(n)); b.hidden = !show; if (show) any++; });
-    wrap.querySelector('[data-block="rec"]').hidden = !!n || tab !== 'all';
+    wrap.querySelector('[data-block="rec"]').hidden = few || !!n || tab !== 'all';
     wrap.querySelector('.txc-empty').hidden = any > 0;
   };
   wrap.addEventListener('click', async (e) => {

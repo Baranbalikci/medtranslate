@@ -5,36 +5,33 @@ import { faqList, FAQ } from './faq.js';
 
 const HERO_LINES = [
   ['EN', 'Every patient with suspected ACS should have a 12-lead ECG within ten minutes of first medical contact.'],
-  ['DE', 'Bei Verdacht auf ein akutes Koronarsyndrom sollte innerhalb von zehn Minuten ein 12-Kanal-EKG geschrieben werden.'],
-  ['ES', 'Todo paciente con sospecha de SCA debe tener un ECG de doce derivaciones en los primeros diez minutos.'],
-  ['TR', 'Akut koroner sendrom şüphesi olan her hastada on dakika içinde on iki derivasyonlu EKG çekilmelidir.'],
-  ['AR', 'يجب إجراء تخطيط قلب من اثني عشر اتجاهًا خلال عشر دقائق لكل مريض يُشتبه في إصابته بمتلازمة تاجية حادة.'],
-  ['SW', 'Kila mgonjwa anayeshukiwa kuwa na ACS anapaswa kupimwa ECG ya mikondo kumi na miwili ndani ya dakika kumi.'],
-  ['JA', '急性冠症候群が疑われる患者では、10分以内に12誘導心電図を記録する必要があります。'],
+  ['ES', 'Todo paciente con sospecha de síndrome coronario agudo debe tener un ECG de 12 derivaciones en los primeros diez minutos.'],
+  ['PT', 'Todo paciente com suspeita de síndrome coronariana aguda deve fazer um ECG de 12 derivações nos primeiros dez minutos.'],
   ['FR', 'Tout patient suspect de SCA doit bénéficier d’un ECG 12 dérivations dans les dix minutes.'],
+  ['DE', 'Bei Verdacht auf ein akutes Koronarsyndrom sollte innerhalb von zehn Minuten ein 12-Kanal-EKG geschrieben werden.'],
 ];
 
-const MANIFESTO = 'Every *minute* in an emergency counts. Every *misunderstood* sentence costs one. We bring the world’s best emergency teaching to *Nigeria,* *Kenya* and beyond — in the *language* your team thinks in.'
+const MANIFESTO = 'Every *minute* in an emergency counts. Every *misunderstood* sentence costs one. We bring the world’s best emergency teaching to *Spanish-* and *Portuguese-speaking* teams and beyond — in the *language* your team thinks in.'
   .split(' ').map((w) => [w.replace(/\*/g, ''), w.startsWith('*')]);
 
 export const specIcon = (name) => icon(name || 'stethoscope', 20);
 
 export default {
   title: '',
-  description: 'Emergency medicine education for Nigeria, Kenya and beyond: licensed courses with AI subtitles and AI voice, for teams who cannot wait for a translation.',
+  description: 'Emergency medicine education in Spanish, Portuguese and beyond: licensed courses with AI subtitles and AI voice, for teams who cannot wait for a translation.',
   async render() {
     const m = state.meta;
     const focus = m.focus;
     const topics = (m.topics || []).filter((t) => t.course_count);
     const live = m.languages.filter((l) => l.live);
-    const africa = m.languages.filter((l) => l.region === 'africa');
+    const focusLangs = (m.launch?.focus || ['es', 'pt']).map((c) => m.languages.find((l) => l.code === c)).filter(Boolean);
     const row = (list) => html`${[...list, ...list].map((l) => html`<span class="lang-pill ${l.live ? 'live' : ''}" aria-hidden="true">${l.live ? html`<span class="live-dot"></span>` : html`<span class="soon-dot"></span>`}${l.native} <small>${l.name}</small></span>`)}`;
     return html`
     <section class="hero" data-fx-scroll="hero">
       <div class="hero-glow" aria-hidden="true"></div>
       <div class="container hero-grid">
         <div class="hero-copy">
-          <span class="pill reveal" data-fx="drop"><span class="dot">${focus ? focus.name.toUpperCase() : 'NEW'}</span> Launch focus · Nigeria &amp; Kenya first</span>
+          <span class="pill reveal" data-fx="drop"><span class="dot">${focus ? focus.name.toUpperCase() : 'NEW'}</span> Now in Español &amp; Português</span>
           <h1 data-fx="words">${focus ? 'Emergency medicine' : 'Medical knowledge'}<br><span class="grad-text">without language barriers.</span></h1>
           <p class="lead reveal" data-fx="blur" style="--d:.35s">${focus ? 'When minutes count, language should not. Licensed emergency medicine education with AI subtitles and voice in the language your team speaks.' : 'Access high-quality medical education worldwide through AI-powered translation, subtitles and multilingual audio — from licensed providers, with transparent quality control.'}</p>
           <div class="hero-actions reveal" style="--d:.5s">
@@ -48,7 +45,7 @@ export default {
           </div>
         </div>
         <div class="hero-visual reveal" data-fx="rise3d">
-          <div class="globe-wrap"><canvas id="hero-globe" role="img" aria-label="Globe with connections from Europe to Africa, the Americas and Asia"></canvas></div>
+          <div class="globe-wrap"><canvas id="hero-globe" role="img" aria-label="Globe with connections from Europe to Latin America and beyond"></canvas></div>
           <div class="tv tv-mini" aria-hidden="true">
             <div class="tv-screen">
               <img src="/media/posters/acs-early-ecg-recognition.jpg" alt="">
@@ -62,7 +59,7 @@ export default {
               <div class="tv-langs">${HERO_LINES.slice(0, 5).map(([c], i) => html`<span class="tv-lang ${i === 0 ? 'on' : ''}" data-l="${c}">${c}</span>`)}</div>
             </div>
           </div>
-          <div class="float-card fc-2"><span class="ic"><span class="wave-bars"><i></i><i></i><i></i><i></i><i></i></span></span><div><b>AI voice · Kiswahili</b><small>Time-synchronised dubbing</small></div></div>
+          <div class="float-card fc-2"><span class="ic"><span class="wave-bars"><i></i><i></i><i></i><i></i><i></i></span></span><div><b>AI voice · Português</b><small>Time-synchronised dubbing</small></div></div>
         </div>
       </div>
       <a href="#platform" class="scroll-cue" aria-label="Scroll down"><span></span></a>
@@ -85,7 +82,7 @@ export default {
         <div class="stack" data-fx-scroll="stack">
           ${[
             ['01', 'clock', 'Minutes matter', 'Recognition and first-hour care decide outcomes in stroke, sepsis, cardiac and airway emergencies. Teams need to understand the lesson the first time.', '#FB7185', 'ring'],
-            ['02', 'globe', 'Protocols travel', 'Emergency pathways are built on shared evidence and checklists, so a well-translated lesson is useful in Nairobi, Lima and Berlin alike.', '#22D3EE', 'orbit'],
+            ['02', 'globe', 'Protocols travel', 'Emergency pathways are built on shared evidence and checklists, so a well-translated lesson is useful in São Paulo, Lima and Berlin alike.', '#22D3EE', 'orbit'],
             ['03', 'layers', 'Short and focused', 'Compact modules fit between shifts and are quick to translate, review and release one language at a time.', '#FBBF24', 'bars'],
           ].map(([n, i, t, d, ac, art], k) => html`<article class="stack-card" data-spot style="--i:${k};--ac:${ac}">
             <div class="sc-copy"><span class="sc-num">${n}</span><div class="ic">${icon(i, 24)}</div><h3>${t}</h3><p>${d}</p></div>
@@ -172,7 +169,7 @@ export default {
                   <span>Start by establishing the exact time</span><span>the patient was last known well.</span><span class="dim">Check capillary glucose immediately…</span></div>
                   <span class="sv-chip">${icon('file', 13)} Transcript · English</span></div>
                 <div class="sv-layer l1"><div class="sv-tx">
-                  ${[['DE', 'Ermitteln Sie zuerst den genauen Zeitpunkt …'], ['SW', 'Anza kwa kubaini muda kamili …'], ['FR', 'Commencez par établir l’heure exacte …'], ['AR', 'ابدأ بتحديد الوقت الدقيق …']].map(([c, t], i) => html`<span style="--i:${i}"><b>${c}</b>${t}</span>`)}
+                  ${[['ES', 'Primero, establezca la hora exacta …'], ['PT', 'Primeiro, determine o horário exato …'], ['FR', 'Commencez par établir l’heure exacte …'], ['DE', 'Ermitteln Sie zuerst den genauen Zeitpunkt …']].map(([c, t], i) => html`<span style="--i:${i}"><b>${c}</b>${t}</span>`)}
                 </div><span class="sv-chip">${icon('sparkles', 13)} Glossary · STEMI, hs-troponin, LVO</span></div>
                 <div class="sv-layer l2"><div class="sv-wave">${Array.from({ length: 36 }, (_, i) => html`<i style="--i:${i}"></i>`)}</div>
                   <div class="sv-speakers"><span>${icon('user', 13)} Host · voice A</span><span>${icon('user', 13)} Expert · voice B</span></div></div>
@@ -180,7 +177,7 @@ export default {
                   ${['Terminology matches glossary', 'Meaning, numbers and doses preserved', 'Readable and in sync'].map((t, i) => html`<li style="--i:${i}">${icon('check', 15)} ${t}</li>`)}
                 </ul><span class="sv-stamp">Approved · reviewer</span></div>
                 <div class="sv-layer l4"><div class="sv-langs">
-                  ${['English', 'Kiswahili', 'Français', 'العربية', 'Español', 'Português', 'Deutsch', 'Hausa', 'Yorùbá', 'Igbo', 'Naijá'].map((t, i) => html`<span style="--i:${i}" class="${i > 9 ? 'live' : ''}">${t}${i > 9 ? html` <b>LIVE</b>` : ''}</span>`)}
+                  ${['Español', 'Português', 'English', 'Français', 'Deutsch'].map((t, i) => html`<span style="--i:${i}" class="${i < 2 ? 'live' : ''}">${t}${i < 2 ? html` <b>FOCUS</b>` : ''}</span>`)}
                 </div></div>
               </div>
               <div class="sv-dots">${[0, 1, 2, 3, 4].map((k) => html`<i data-dot="${k}"></i>`)}</div>
@@ -198,31 +195,31 @@ export default {
           <p class="reveal" data-fx="blur">Pick one language and both subtitles and voice follow. Ready languages play instantly; every other language below is translated live while you watch.</p>
         </div>
       </div>
-      <div class="marquee reveal" data-fx="blur"><div class="marquee-track">${row(m.languages.filter((l) => l.region === 'europe' || l.region === 'asia'))}</div></div>
-      <div class="marquee reverse reveal" data-fx="blur"><div class="marquee-track">${row(m.languages.filter((l) => l.region === 'africa' || l.region === 'americas' || l.region === 'mena'))}</div></div>
+      <div class="marquee reveal" data-fx="blur"><div class="marquee-track">${row([...m.languages, ...m.languages])}</div></div>
+      <div class="marquee reverse reveal" data-fx="blur"><div class="marquee-track">${row([...m.languages].reverse().concat([...m.languages].reverse()))}</div></div>
     </section>
 
-    <section class="section africa" data-fx-scroll>
-      <div class="africa-bg" aria-hidden="true"></div>
-      <div class="container grid-2 africa-grid">
+    <section class="section launch-band" data-fx-scroll>
+      <div class="launch-bg" aria-hidden="true"></div>
+      <div class="container grid-2 launch-grid">
         <div>
-          <span class="eyebrow reveal">Nigeria &amp; Kenya first</span>
+          <span class="eyebrow reveal">Español &amp; Português first</span>
           <h2 data-fx="words">Built for where the need is greatest.</h2>
-          <p class="lead reveal" data-fx="blur">We launch in Nigeria and Kenya. Medical training there is in English, yet many nurses, clinical officers and community health workers learn faster in the language they speak every day. That is who we build for first.</p>
+          <p class="lead reveal" data-fx="blur">Much of the newest emergency teaching is recorded in English. We start with Spanish and Portuguese — the languages of most of Latin America — so physicians, nurses and paramedics can learn it in the language they work in every day.</p>
           <ul class="checklist reveal" data-fx="blur">
-            <li>${icon('globe', 18)}<span><b>Nigeria</b> — Hausa, Yorùbá, Igbo and Nigerian Pidgin, with the English medical terms Nigerian clinicians actually use kept where they belong.</span></li>
-            <li>${icon('wave', 18)}<span><b>Kenya</b> — Kiswahili subtitles and an AI voice track; the free Stroke course already speaks Kiswahili.</span></li>
-            <li>${icon('layers', 18)}<span><b>Established languages</b> — English, French, Spanish, Portuguese, German and Arabic for teams across Africa and beyond. More languages follow once these are reviewed.</span></li>
+            <li>${icon('globe', 18)}<span><b>Español</b> — neutral Latin-American Spanish with the clinical terms emergency teams use from Mexico to Argentina, not Spain-only vocabulary.</span></li>
+            <li>${icon('wave', 18)}<span><b>Português</b> — Brazilian Portuguese in the register of Brazilian emergency departments, with subtitles and an AI voice track.</span></li>
+            <li>${icon('layers', 18)}<span><b>More to come</b> — English, French and German are available too; further languages follow once their translations have been reviewed.</span></li>
             <li>${icon('download', 18)}<span><b>Made for slow connections</b> — subtitles need about 1 KB per minute; switch to audio-only or subtitles when bandwidth is short.</span></li>
           </ul>
-          <a class="btn btn-accent btn-lg magnetic reveal" style="margin-top:12px" href="/courses/stroke-first-60-minutes">Try Kiswahili in the player ${icon('play', 16)}</a>
+          <a class="btn btn-accent btn-lg magnetic reveal" style="margin-top:12px" href="/courses/stroke-first-60-minutes">Try Español in the player ${icon('play', 16)}</a>
         </div>
         <div class="bandwidth reveal" data-fx="rise3d">
           <h3>Data per minute of lecture</h3>
           ${[['Subtitles (any language)', 1, '≈ 1 KB'], ['AI voice track (40 kbps)', 300, '≈ 300 KB'], ['Video, low quality (≈ 500 kbps)', 3750, '≈ 3.7 MB']].map(([l, v, t]) => html`
             <div class="bw-row"><span>${l}</span><span class="bw-bar"><i style="--w:${Math.max(1.2, Math.log10(v + 1) / Math.log10(3751) * 100)}%"></i></span><b>${t}</b></div>`)}
           <p class="xs">Logarithmic scale. Subtitle size measured from the demo transcripts; audio and video sizes follow from their bitrates.</p>
-          <div class="africa-langs">${africa.map((l, i) => html`<span style="--i:${i}">${l.native}</span>`)}</div>
+          <div class="launch-langs">${focusLangs.map((l, i) => html`<span style="--i:${i}">${l.native}</span>`)}</div>
         </div>
       </div>
     </section>
@@ -254,12 +251,12 @@ export default {
         <div class="section-head center">
           <span class="eyebrow reveal">Why this matters</span>
           <h2 data-fx="words">Where training is missing, patients pay with their lives.</h2>
-          <p class="reveal" data-fx="blur">In many low- and middle-income countries, emergency teams work without current training in a language they understand. A missed diagnosis in the first minutes is not a rare exception there — it is a pattern.</p>
+          <p class="reveal" data-fx="blur">Much of the newest emergency teaching is published in English. Where it does not reach frontline teams — in Latin America as in many middle-income regions — a missed diagnosis in the first minutes is not a rare exception. It is a pattern.</p>
         </div>
         <div class="evi-grid" data-stagger>
           ${[
             ['5', 5, 0, ' million', 'deaths a year from poor-quality care', 'In low- and middle-income countries, more people die after reaching a health service that gives poor-quality care than from having no access to care at all.', 'Kruk ME et al. Lancet Glob Health 2018;6:e1196–e1252.', '#F87171'],
-            ['1.9', 1.9, 1, ' M', 'neurons lost per minute in stroke', 'An untreated large-vessel stroke destroys about 1.9 million neurons every minute. Recognising it fast is the treatment.', 'Saver JL. Stroke 2006;37:263–266.', '#A78BFA'],
+            ['3', 3, 0, '×', 'higher heart-attack mortality', 'In Paraguay, Mexico and Peru, 30-day in-hospital mortality after a heart attack is about 20–24 % — roughly three times the OECD average of 6.5 %. Case mix and data coverage play a part, too.', 'OECD/World Bank. Health at a Glance: Latin America and the Caribbean 2026.', '#A78BFA'],
             ['7.6', 7.6, 1, ' %', 'lower survival per hour of delay', 'In septic shock, every hour before effective antibiotics was linked to about 7.6 % lower survival.', 'Kumar A et al. Crit Care Med 2006;34:1589–1596.', '#FBBF24'],
           ].map(([txt, v, dec, suf, cap, body, src, ac]) => html`<article class="evi-card" data-spot style="--ac:${ac}">
             <div class="evi-num"><span data-count="${v}" data-dec="${dec}" data-suffix="${suf}">${txt}${suf}</span></div>
@@ -268,9 +265,9 @@ export default {
         <h3 class="cases-h reveal">What a missed diagnosis looks like</h3>
         <div class="cases" data-stagger>
           ${[
-            ['West Africa', 'Seizures in late pregnancy', 'A 22-year-old woman in her third trimester arrives with seizures. They are treated as epilepsy; her blood pressure is not measured and magnesium sulfate is not given. She dies of eclampsia the same night.', 'Eclampsia remains a leading cause of maternal death in sub-Saharan Africa. Magnesium sulfate is inexpensive and recommended by WHO.', 'WHO recommendations for prevention and treatment of pre-eclampsia and eclampsia, 2011.', '#F87171'],
-            ['East Africa', 'A child with fever', 'A three-year-old with high fever and drowsiness is treated for malaria without a test. The cause is bacterial meningitis. When antibiotics are finally given, it is too late.', 'Severe febrile illness is often labelled “malaria” by default; in one Tanzanian study most patients treated for severe malaria did not have it.', 'Reyburn H et al. BMJ 2004;329:1212.', '#FBBF24'],
-            ['Andean region, South America', 'Chest pain called “gastritis”', 'A 48-year-old man with chest pain at a rural health post is sent home with antacids. No ECG is recorded. He returns two days later in cardiac arrest.', 'Acute coronary syndromes are easily missed where ECG skills and current protocols are not part of everyday training.', 'Illustrative pattern; no single source.', '#38BDF8'],
+            ['Brazil', 'Dengue: when the fever breaks', 'A 19-year-old student has had fever for four days. On day five the fever falls — and abdominal pain and vomiting begin. At an urgent-care unit it is called a viral infection; she is sent home with antipyretics, without a haematocrit, fluids or a return date. She comes back the next night in shock and dies.', 'The day the fever falls is the dangerous phase. PAHO stresses that timely clinical diagnosis and early recognition of warning signs are key to preventing severe dengue and death; Brazil reported most of the region’s dengue deaths in 2024.', 'PAHO/WHO Epidemiological Alert: Dengue, 24 May 2024 · Fiocruz, “What kills in dengue fever?”', '#F87171'],
+            ['Central America', 'A headache at 34 weeks', 'A 24-year-old in her first pregnancy has a severe headache and blurred vision. At the health centre she receives paracetamol; her blood pressure is not measured and her urine is not tested. Hours later she has a seizure at home and dies before reaching hospital.', 'Pre-eclampsia is found with a blood-pressure cuff and a urine dipstick, and magnesium sulfate is inexpensive and WHO-recommended. In the latest WHO analysis, the share of maternal deaths caused by hypertensive disorders was highest in Latin America and the Caribbean.', 'Cresswell JA et al. Lancet Glob Health 2025 (WHO systematic analysis, 2009–20) · WHO recommendations on pre-eclampsia and eclampsia, 2011.', '#FBBF24'],
+            ['Mexico', 'Stomach pain called “gastritis”', 'A 56-year-old woman with diabetes has upper abdominal pain, nausea and cold sweats at night. In the emergency department she is given an antacid for “gastritis”; no ECG is recorded. She is brought back the next morning in cardiogenic shock from an extensive myocardial infarction.', 'Women and people with diabetes often present without classic chest pain. A 12-lead ECG within ten minutes costs almost nothing — and heart-attack mortality in Mexico is about three times the OECD average.', 'OECD/World Bank. Health at a Glance: Latin America and the Caribbean 2026 · ESC/AHA guidance on ECG within 10 minutes.', '#38BDF8'],
           ].map(([where, what, story, why, src, ac]) => html`<article class="case-card" data-spot style="--ac:${ac}">
             <span class="cc-meta">${icon('globe', 13)} ${where} · composite case</span><h4>${what}</h4><p class="cc-story">${story}</p><p class="cc-why">${why}</p><small>${src}</small></article>`)}
         </div>

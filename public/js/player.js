@@ -441,7 +441,7 @@ export function createPlayer(root, { slug, title, chapters = [], liveAi = null, 
     countryLangs().slice(0, 3).forEach(add);
     (navigator.languages || []).forEach((t) => add(String(t).slice(0, 2).toLowerCase()));
     // Nothing personal to go on yet: offer widely used languages that have an AI voice in this course.
-    for (const c of ['sw', 'fr', 'es', 'ar', 'pt', 'hi', 'zh', 'de']) if (out.length < 5 && langStatus(c)?.voice === 'file') add(c);
+    for (const c of ['es', 'pt', 'fr', 'de']) if (out.length < 5 && langStatus(c)?.voice === 'file') add(c);
     return out.slice(0, max);
   }
   const regionOf = (code) => (state.meta?.languages || []).find((l) => l.code === code)?.region;
@@ -490,7 +490,7 @@ export function createPlayer(root, { slug, title, chapters = [], liveAi = null, 
     renderBar();
     const langs = state.meta?.languages || [];
     const regions = state.meta?.regions || [];
-    S.tab ||= regionOf(S.lang) || regionOf(countryLangs()[0]) || 'africa';
+    S.tab ||= regionOf(S.lang) || regionOf(countryLangs()[0]) || 'americas';
     const e = S.store.get(S.lang);
     const keepScroll = langMenu.querySelector('.lm-scroll')?.scrollTop || 0;
     const quick = quickPicks(8);

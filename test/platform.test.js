@@ -47,8 +47,8 @@ test('catalogue only lists published courses and released, licensed languages', 
   assert.ok(data.courses.every((x) => x.specialty.slug === 'emergency-medicine'));
   assert.ok(!data.courses.some((x) => x.slug === 'pediatric-fever-without-source'), 'draft must not be listed');
   const stroke = data.courses.find((x) => x.slug === 'stroke-first-60-minutes');
-  assert.equal(stroke.languages.length, 10, 'showcase course: only launch languages are offered (44 translations exist)');
-  assert.ok(['sw', 'ha', 'yo'].every((l) => stroke.languages.includes(l)) && !stroke.languages.includes('am'), 'Nigeria/Kenya languages released; others hidden for now');
+  assert.equal(stroke.languages.length, 5, 'showcase course: only launch languages are offered (44 translations exist)');
+  assert.ok(['es', 'pt'].every((l) => stroke.languages.includes(l)) && !['sw', 'ha', 'am'].some((l) => stroke.languages.includes(l)), 'focus languages released; others hidden for now');
   assert.equal(stroke.accreditation.status, 'not_accredited');
   const de = await c('GET', '/api/courses?language=tr');
   assert.ok(de.data.courses.every((x) => x.languages.includes('tr')));
@@ -181,18 +181,18 @@ test('media requires a valid signature', async () => {
 test('dubbed audio tracks are served as signed files; original video has sound', async () => {
   const { data } = await client()('GET', '/api/courses/stroke-first-60-minutes/play');
   assert.equal(data.mediaHasAudio, true);
-  const sw = data.tracks.find((t) => t.language === 'sw');
-  assert.equal(sw.audio, 'file');
-  const res = await fetch(BASE + sw.audioUrl, { headers: { Range: 'bytes=0-15' } });
+  const pt = data.tracks.find((t) => t.language === 'pt');
+  assert.equal(pt.audio, 'file');
+  const res = await fetch(BASE + pt.audioUrl, { headers: { Range: 'bytes=0-15' } });
   assert.equal(res.status, 206);
-  assert.equal(data.tracks.find((t) => t.language === 'ha').audio, 'browser_tts', 'no voice engine for Hausa → device voice fallback');
+  assert.ok(!data.tracks.some((t) => t.language === 'sw'), 'non-launch languages are not served');
 });
 
 test('live AI translation: permission gate and honest "not connected" state', async () => {
   const c = client();
   const detail = await c('GET', '/api/courses/stroke-first-60-minutes');
   assert.equal(detail.data.liveAi.allowed, true);
-  const r = await c('POST', '/api/courses/stroke-first-60-minutes/live-translate', { language: 'yo', from: 0, count: 4 });
+  const r = await c('POST', '/api/courses/stroke-first-60-minutes/live-translate', { language: 'es', from: 0, count: 4 });
   assert.equal(r.status, 503, 'without ANTHROPIC_API_KEY the server must not fake a translation');
   const bad = await c('POST', '/api/courses/stroke-first-60-minutes/live-translate', { language: 'en' });
   assert.equal(bad.status, 400);
@@ -200,17 +200,20 @@ test('live AI translation: permission gate and honest "not connected" state', as
 
 test('website translation endpoint is honest when AI is not connected', async () => {
   const c = client();
-  const r = await c('POST', '/api/i18n/translate', { language: 'sw', strings: ['Explore Courses'] });
+  const r = await c('POST', '/api/i18n/translate', { language: 'pt', strings: ['Explore Courses'] });
   assert.equal(r.status, 503);
   assert.equal((await c('POST', '/api/i18n/translate', { language: 'xx', strings: ['a'] })).status, 400);
 });
 
-test('launch languages: established set + Nigeria & Kenya; everything else hidden until an admin widens it', async () => {
+test('launch languages: Spanish & Portuguese focus + established set; everything else hidden until an admin widens it', async () => {
   const pub = client();
   const { data } = await pub('GET', '/api/meta');
-  assert.deepEqual(data.languages.map((l) => l.code).sort(), ['ar', 'de', 'en', 'es', 'fr', 'ha', 'ig', 'pcm', 'pt', 'sw', 'yo']);
-  assert.deepEqual(data.launch.countries.map((c) => c.code), ['NG', 'KE']);
-  assert.ok(!data.regions.some((r) => r.code === 'asia'), 'empty regions are not offered');
+  assert.deepEqual(data.languages.map((l) => l.code).sort(), ['de', 'en', 'es', 'fr', 'pt']);
+  assert.deepEqual(data.launch.focus, ['es', 'pt']);
+  assert.ok(['BR', 'MX', 'CO'].every((x) => data.launch.countries.some((c) => c.code === x)), 'Latin-American countries listed first at registration');
+  assert.equal(data.languages.find((l) => l.code === 'es').bcp47, 'es-419');
+  assert.deepEqual(data.countries.find((c) => c.code === 'PE').languages, ['es'], 'Quechua/Aymara stay hidden for now');
+  assert.ok(!data.regions.some((r) => r.code === 'asia' || r.code === 'africa'), 'empty regions are not offered');
   assert.deepEqual(data.countries.find((c) => c.code === 'ET').languages, ['en'], 'Amharic etc. are not offered yet');
   assert.equal((await pub('GET', '/api/courses/stroke-first-60-minutes/cues?lang=am')).status, 404, 'hidden language: no subtitles');
   assert.equal((await pub('POST', '/api/courses/stroke-first-60-minutes/live-translate', { language: 'qu' })).status, 400);
@@ -218,8 +221,8 @@ test('launch languages: established set + Nigeria & Kenya; everything else hidde
   await a('POST', '/api/auth/login', { email: 'admin@medtranslate.local', password: 'TestAdmin12345' });
   assert.equal((await a('PUT', '/api/admin/launch-languages', { all: true })).status, 200);
   assert.equal((await pub('GET', '/api/meta')).data.languages.length, 54, 'widened: all languages');
-  await a('PUT', '/api/admin/launch-languages', { languages: ['fr', 'es', 'pt', 'de', 'ar', 'sw', 'ha', 'yo', 'ig', 'pcm'] });
-  assert.equal((await pub('GET', '/api/meta')).data.languages.length, 11);
+  await a('PUT', '/api/admin/launch-languages', { languages: ['es', 'pt', 'fr', 'de'] });
+  assert.equal((await pub('GET', '/api/meta')).data.languages.length, 5);
 });
 
 test('learning calendar: plan, move, complete, export, and stay private', async () => {
@@ -266,7 +269,7 @@ test('launch focus: only emergency medicine is public; admin can widen the catal
   assert.deepEqual(meta.specialties, [], 'no other specialty is visible in focus mode');
   assert.ok(meta.topics.some((t) => t.slug === 'neurological-emergencies' && t.course_count === 1), 'emergency topics are listed');
   assert.equal((await pub('GET', '/api/courses?topic=sepsis-shock')).data.courses.length, 1);
-  assert.ok(meta.countries.find((c) => c.code === 'KE').languages.includes('sw'), 'countries list the languages spoken there');
+  assert.ok(meta.countries.find((c) => c.code === 'BR').languages.includes('pt'), 'countries list the languages spoken there');
   const sitemap = await (await fetch(`${BASE}/sitemap.xml`)).text();
   assert.ok(sitemap.includes('stroke-first-60-minutes') && !sitemap.includes('dermoscopy'));
 
