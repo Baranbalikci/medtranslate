@@ -56,7 +56,7 @@ export default {
             <div class="tv-bar">
               <span style="color:#fff">${icon('pause', 16)}</span>
               <div class="tv-progress"><i></i></div>
-              <div class="tv-langs">${HERO_LINES.slice(0, 5).map(([c], i) => html`<span class="tv-lang ${i === 0 ? 'on' : ''}" data-l="${c}">${c}</span>`)}</div>
+              <div class="tv-langs">${HERO_LINES.slice(0, 5).map(([c], i) => html`<button type="button" class="tv-lang ${i === 0 ? 'on' : ''}" data-l="${c}" aria-pressed="${i === 0}" aria-label="Show subtitle in ${c}">${c}</button>`)}</div>
             </div>
           </div>
           <div class="float-card fc-2"><span class="ic"><span class="wave-bars"><i></i><i></i><i></i><i></i><i></i></span></span><div><b>AI voice · Português</b><small>Time-synchronised dubbing</small></div></div>
@@ -338,20 +338,27 @@ export default {
     }).catch(() => { const h = $('#featured', root); if (h) h.innerHTML = '<p class="muted">Courses could not be loaded.</p>'; });
     let globe = null;
     import('../globe.js').then(({ createGlobe }) => { const c = $('#hero-globe', root); if (c) globe = createGlobe(c, { size: 0.43 }); });
-    // Hero subtitle language cycle
+    // Hero subtitle language cycle; the language chips can also be clicked.
     let i = 0;
     const sub = $('#tv-sub', root);
-    const timer = setInterval(() => {
-      if (!sub || document.hidden) return;
-      i = (i + 1) % HERO_LINES.length;
+    const show = (n) => {
+      if (!sub) return;
+      i = n;
       sub.classList.add('fade');
       setTimeout(() => {
         sub.innerHTML = `<span>${HERO_LINES[i][1].replace(/[<>&]/g, '')}</span>`;
         sub.dir = HERO_LINES[i][0] === 'AR' ? 'rtl' : 'ltr';
         sub.classList.remove('fade');
-        root.querySelectorAll('.tv-lang').forEach((x) => x.classList.toggle('on', x.dataset.l === HERO_LINES[i][0]));
-      }, 350);
-    }, 3200);
+        root.querySelectorAll('.tv-lang').forEach((x) => { const on = x.dataset.l === HERO_LINES[i][0]; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); });
+      }, 280);
+    };
+    const tick = () => { if (!document.hidden) show((i + 1) % HERO_LINES.length); };
+    let timer = setInterval(tick, 3200);
+    root.querySelector('.tv-langs')?.addEventListener('click', (e) => {
+      const b = e.target.closest('.tv-lang'); if (!b) return;
+      const n = HERO_LINES.findIndex(([c]) => c === b.dataset.l); if (n < 0 || n === i) return;
+      clearInterval(timer); show(n); timer = setInterval(tick, 5200);
+    });
     return () => { clearInterval(timer); storyIo?.disconnect(); globe?.destroy(); };
   },
 };

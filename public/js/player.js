@@ -353,9 +353,13 @@ export function createPlayer(root, { slug, title, chapters = [], liveAi = null, 
     S.lastCueIdx = idx;
     if (idx < 0) { subsEl.innerHTML = ''; return; }
     const c = cues[idx]; const info = langInfo(S.lang);
-    if (!c.text) { subsEl.innerHTML = entry(S.lang).live ? '<div><span class="cue cue-pending">· · ·</span></div>' : ''; return; }
-    const speakers = new Set(cues.map((x) => x.speaker).filter(Boolean));
-    subsEl.innerHTML = `<div dir="${info?.dir || 'ltr'}" lang="${esc(S.lang)}">${speakers.size > 1 && c.speaker ? `<span class="speaker">${esc(c.speaker)}</span>` : ''}<span class="cue" style="background:rgba(5,15,34,${S.bg})">${esc(c.text)}</span></div>`;
+    const bgStyle = `--sub-bg:${S.bg}`;
+    if (!c.text) { subsEl.innerHTML = entry(S.lang).live ? `<div class="sub-card sub-pending${S.bg ? '' : ' no-bg'}" style="${bgStyle}" aria-label="Translating"><i></i><i></i><i></i></div>` : ''; return; }
+    const speakers = [...new Set(cues.map((x) => x.speaker).filter(Boolean))];
+    const si = speakers.indexOf(c.speaker);
+    // Thin progress line that runs for the cue's duration (paused with the video).
+    const dur = Math.max(0.2, c.end - c.start); const off = clamp(video.currentTime - c.start, 0, dur);
+    subsEl.innerHTML = `<div class="sub-card${S.bg ? '' : ' no-bg'}" dir="${info?.dir || 'ltr'}" lang="${esc(S.lang)}" style="${bgStyle};--sub-dur:${dur.toFixed(2)}s;--sub-off:-${off.toFixed(2)}s">${speakers.length > 1 && c.speaker ? `<span class="speaker" data-s="${si % 4}">${esc(c.speaker)}</span>` : ''}<span class="cue">${esc(c.text)}</span><i class="sub-prog" aria-hidden="true"></i></div>`;
   }
   function applySubStyle() {
     subsEl.className = `p-subs pos-${S.position} size-${S.size}`;

@@ -54,7 +54,7 @@ export default function authView(ctx) {
       const nq = next ? `?next=${encodeURIComponent(next)}` : '';
       if (!isRegister) {
         return html`<div class="auth-wrap">${side(false)}<div class="auth-main"><div class="auth-card">
-          <div class="ac-badge">${icon('pulse', 20)}</div>
+          <div class="ac-badge"><img src="/img/mededvia-mark.png" alt="" width="61" height="32" decoding="async"></div>
           <h1>Welcome back</h1><p class="muted">Sign in to continue learning.</p>
           <form id="auth" novalidate style="margin-top:24px">
             <label class="field fx-field"><span>E-mail</span><span class="input-ic">${icon('mail', 17)}<input name="email" type="email" required autocomplete="email" autofocus></span></label>

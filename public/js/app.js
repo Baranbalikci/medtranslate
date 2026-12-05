@@ -108,10 +108,9 @@ const navItems = () => [
   ['/courses', 'Courses'], ['/planner', 'Planner'], [state.meta?.focus ? '/topics' : '/specialties', 'Topics'], ['/technology', 'Technology'], ['/pricing', 'Pricing'], ['/partners', 'Partner With Us'],
 ];
 
-function logo() {
-  return html`<a href="/" class="logo" aria-label="MedEdVia home">
-    <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0EA5E9"/><stop offset="1" stop-color="#22D3EE"/></linearGradient></defs>
-    <rect width="32" height="32" rx="9" fill="#0A1A33"/><path d="M9 21V11l7 6 7-6v10" fill="none" stroke="url(#lg)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="25" cy="8" r="2.4" fill="#22D3EE"/></svg>
+function logo({ dark = false } = {}) {
+  return html`<a href="/" class="logo${dark ? ' logo-dark' : ''}" aria-label="MedEdVia home">
+    <img class="logo-mark" src="/img/mededvia-mark${dark ? '-light' : ''}.png" alt="" width="61" height="32" decoding="async">
     <span>MedEd<b>Via</b></span></a>`;
 }
 
@@ -192,7 +191,7 @@ function renderFooter() {
     <div class="container">
       <div class="footer-grid">
         <div class="footer-brand">
-          ${logo()}
+          ${logo({ dark: true })}
           <p class="footer-slogan">Medical Education Without Borders.</p>
           <p>${state.meta?.focus ? 'Licensed emergency medicine education, made accessible across languages through AI-generated subtitles and audio — with transparent labelling and medical quality control.' : 'Licensed medical education, made accessible across languages through AI-generated subtitles and audio — with transparent labelling and medical quality control.'}</p>
           <p class="footer-note">${icon('info', 14)} Demo build: all courses, providers and translations are sample data.</p>

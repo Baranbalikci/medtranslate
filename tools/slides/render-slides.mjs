@@ -10,6 +10,8 @@ import { createRequire } from 'node:module';
 import { COURSES, TOPICS, COURSE_TOPIC, PROVIDERS } from '../../server/seed-data.js';
 import { HEROES, defs } from './heroes.mjs';
 
+const BRAND_MARK = 'data:image/png;base64,' + fs.readFileSync(new URL('../../public/img/mededvia-mark-light.png', import.meta.url)).toString('base64');
+
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -31,9 +33,9 @@ function slideHtml({ c, topic, accent, hero, k, total, heading, isTitle, duratio
   .grid{position:absolute;inset:0;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:48px 48px;mask-image:radial-gradient(ellipse at 70% 40%,#000,transparent 75%)}
   .hero{position:absolute;right:30px;top:80px}
   .left{position:absolute;left:72px;top:0;bottom:0;width:640px;display:flex;flex-direction:column;justify-content:center;padding-bottom:30px}
-  .brand{position:absolute;left:72px;top:52px;display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;letter-spacing:-.01em}
-  .brand b{color:#22D3EE;font-weight:700}
-  .logo{width:32px;height:32px;border-radius:9px;background:#0A1A33;border:1px solid #ffffff22;display:grid;place-items:center}
+  .brand{position:absolute;left:72px;top:48px;display:flex;align-items:center;gap:11px;font-weight:800;font-size:22px;letter-spacing:-.035em}
+  .brand b{color:#22D3EE;font-weight:800}
+  .logo{display:block;height:38px;width:auto}
   .tag{display:inline-flex;align-self:flex-start;align-items:center;gap:10px;padding:8px 16px;border-radius:999px;border:1px solid ${accent}77;background:${accent}1c;color:${accent};font-weight:600;font-size:17px;letter-spacing:.06em;text-transform:uppercase}
   .tag:before{content:"";width:8px;height:8px;border-radius:50%;background:${accent};box-shadow:0 0 12px ${accent}}
   .num{margin-top:34px;font-size:22px;font-weight:600;color:${accent};letter-spacing:.14em}
@@ -45,7 +47,7 @@ function slideHtml({ c, topic, accent, hero, k, total, heading, isTitle, duratio
   .foot{position:absolute;left:72px;right:72px;bottom:42px;display:flex;justify-content:space-between;font-size:15px;color:#7C8DA6}
   .demo{display:inline-flex;gap:8px;align-items:center}.demo b{padding:2px 9px;border-radius:6px;background:#FBBF2426;color:#FBBF24;font-weight:700;letter-spacing:.08em;font-size:13px}
   </style><div class="grid"></div><div class="hero">${svg}</div>
-  <div class="brand"><span class="logo"><svg width="20" height="20" viewBox="0 0 32 32"><path d="M9 21V11l7 6 7-6v10" fill="none" stroke="#22D3EE" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>MedEd<b>Via</b></span></div>
+  <div class="brand"><img class="logo" src="${BRAND_MARK}" alt=""><span>MedEd<b>Via</b></span></div>
   <div class="left"><span class="tag">${esc(topic)}</span>
   ${isTitle ? '' : `<div class="num">${String(k).padStart(2, '0')} / ${String(total - 1).padStart(2, '0')}</div>`}
   <h1>${esc(heading)}</h1>

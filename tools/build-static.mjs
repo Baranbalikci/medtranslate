@@ -70,7 +70,7 @@ const result = await esbuild.build({
     },
   }],
 });
-let js = result.outputFiles[0].text.replaceAll('"/media/posters/', '"media/posters/').replaceAll('/media/posters/', 'media/posters/');
+let js = result.outputFiles[0].text.replaceAll('"/media/posters/', '"media/posters/').replaceAll('/media/posters/', 'media/posters/').replaceAll('/img/', 'img/');
 js = js.replace(/<\/script/gi, '<\\/script');
 // Downloads are unavailable in sandboxed viewers; the export link is not rendered in the demo anyway.
 js = js.replaceAll('href="/api/account/export" download>', 'href="/api/account/export">');
@@ -79,6 +79,9 @@ const css = fs.readFileSync(path.join(ROOT, 'public/css/app.css'), 'utf8');
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(path.join(OUT, 'media/videos'), { recursive: true });
 fs.mkdirSync(path.join(OUT, 'media/posters'), { recursive: true });
+// Brand images (logo mark, favicon) are referenced relative to index.html.
+fs.mkdirSync(path.join(OUT, 'img'), { recursive: true });
+for (const f of ['mededvia-mark.png', 'mededvia-mark-light.png', 'favicon-32.png']) fs.copyFileSync(path.join(ROOT, 'public/img', f), path.join(OUT, 'img', f));
 for (const c of Object.values(snap.courses)) {
   fs.copyFileSync(path.join(ROOT, c.media), path.join(OUT, c.media));
   fs.copyFileSync(path.join(ROOT, c.poster), path.join(OUT, c.poster));
@@ -88,8 +91,9 @@ for (const c of Object.values(snap.courses)) {
     fs.copyFileSync(path.join(ROOT, t.audioUrl.replace(/\.mp4$/, '.m4a')), path.join(OUT, t.audioUrl));
   }
 }
-const page = `<title>MedEdVia</title>
-<meta name="description" content="Medical knowledge without language barriers — interactive demo">
+const page = `<title>MedEdVia — Medical Education Without Borders</title>
+<meta name="description" content="MedEdVia — Medical Education Without Borders. Interactive demo.">
+<link rel="icon" href="img/favicon-32.png" type="image/png">
 <style>${css}</style>
 <a class="skip-link" href="#main">Skip to content</a>
 <header id="header" class="site-header"></header>
