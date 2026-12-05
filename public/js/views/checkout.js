@@ -20,7 +20,7 @@ export default function checkoutView() {
         <div class="grid-2" style="gap:28px;align-items:start">
           <form class="panel" id="checkout" novalidate>
             <h2 class="h3" style="font-size:1.15rem">Billing details</h2>
-            <dl class="kv" style="margin-bottom:20px"><dt>Name</dt><dd>${u.firstName} ${u.lastName}</dd><dt>E-mail</dt><dd>${u.email}</dd>
+            <dl class="kv" style="margin-bottom:20px"><dt>Name</dt><dd data-private>${u.firstName} ${u.lastName}</dd><dt>E-mail</dt><dd data-private>${u.email}</dd>
               <dt>Country (VAT)</dt><dd>${u.country ? state.meta.countries.find((c) => c.code === u.country)?.name : html`<a href="/account/settings">Set country</a>`}</dd></dl>
             <input type="hidden" name="currency" value="${q.currency}">
             <label class="check"><input type="checkbox" name="acceptTerms" required> <span>I accept the <a href="/legal/agb" target="_blank">Terms and Conditions (AGB)</a> and have read the <a href="/legal/datenschutz" target="_blank">privacy policy</a>.</span></label>

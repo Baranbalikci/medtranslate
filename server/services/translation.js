@@ -151,10 +151,10 @@ export async function translateCues({ cues, source, target, courseTitle, context
   return { texts, uncertain: [...uncertain].sort((a, b) => a - b), model };
 }
 
-const UI_PROMPT = `You translate the user interface and page text of a medical education website (MedTranslate) for healthcare professionals.
+const UI_PROMPT = `You translate the user interface and page text of a medical education website (MedEdVia) for healthcare professionals.
 Rules:
 - Translate the MEANING of each string, not word by word: write what a native speaker would naturally say in that place on a website. No calques of English phrasing or idioms. Keep it concise like UI text.
-- Keep the brand "MedTranslate", product codes, URLs, e-mail addresses, numbers, currencies and units unchanged.
+- Keep the brand "MedEdVia", product codes, URLs, e-mail addresses, numbers, currencies and units unchanged.
 - Keep medical terms accurate; keep abbreviations such as CME, CPD, ECG, CT, AI where they are customary.
 - Legal text: translate the meaning precisely; do not add or drop obligations.
 - Return exactly one translation per input string, in the same order.`;

@@ -1,4 +1,4 @@
-// In-browser stand-in for the MedTranslate API, used only by the self-contained
+// In-browser stand-in for the MedEdVia API, used only by the self-contained
 // static demo (see tools/build-static.mjs). Catalogue data is a snapshot of the
 // real server; accounts, progress and demo purchases live in this browser only.
 // Admin and server-side integrations are not available here.
@@ -107,7 +107,7 @@ async function handle(method, path, body) {
   const p = url.pathname; const q = Object.fromEntries(url.searchParams);
   const u = me(); const s = load();
   let m;
-  if (p.startsWith('/api/admin')) err(403, 'The admin dashboard is only available in the full server version of MedTranslate.');
+  if (p.startsWith('/api/admin')) err(403, 'The admin dashboard is only available in the full server version of MedEdVia.');
   if (method === 'GET' && p === '/api/meta') return SNAP.meta;
   if (method === 'GET' && p === '/api/auth/me') return { user: pub(u) };
   if (method === 'GET' && p === '/api/legal/operator') return SNAP.operator;
@@ -237,6 +237,13 @@ async function handle(method, path, body) {
     Object.assign(u, { firstName: body.firstName.trim(), lastName: body.lastName.trim(), country: body.country || null, preferredLanguage: body.preferredLanguage || 'en', profession: body.profession || null, specialty: body.specialty || null });
     save(); return { user: pub(u) };
   }
+  if (p === '/api/account/email') {
+    if (u.pw !== await digest(String(body.password || ''))) err(400, 'Password is incorrect.');
+    const mail = String(body.email || '').trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) err(400, 'Please enter a valid e-mail address.');
+    if (s.users.some((x) => x.email === mail && x.id !== u.id)) err(400, 'An account with this e-mail already exists.');
+    u.email = mail; save(); return { user: pub(u) };
+  }
   if (p === '/api/account/password') {
     if (u.pw !== await digest(String(body.currentPassword || ''))) err(400, 'Current password is incorrect.');
     const pe = validPw(body.newPassword); if (pe) err(400, pe);
@@ -279,7 +286,7 @@ async function handle(method, path, body) {
     if (!body.privacyAccepted) err(400, 'Please confirm that you have read the privacy policy.');
     return { ok: true, reference: `REQ-DEMO-${Date.now().toString().slice(-5)}`, note: 'Static demo: not transmitted.' };
   }
-  if (p === '/api/consent') return { consentId: 'static-demo', categories: { necessary: true, preferences: !!body.preferences, analytics: !!body.analytics }, policyVersion: SNAP.meta.policyVersion };
+  if (p === '/api/consent') return { consentId: 'static-demo', categories: { necessary: true, preferences: !!body.preferences, analytics: false }, policyVersion: SNAP.meta.policyVersion };
   if (p === '/api/account/export') return { note: 'Static demo export', profile: pub(u), ...dashboard(u) };
   err(404, 'This function requires the full server version.');
 }

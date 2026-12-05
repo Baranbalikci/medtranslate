@@ -289,8 +289,11 @@ export function registerPublicRoutes(r) {
     if (!LANGUAGE_CODES.has(b.language) || b.language === 'en' || !isLaunchLanguage(b.language)) throw bad('Choose a target language.');
     const strings = (Array.isArray(b.strings) ? b.strings : []).slice(0, 80).map((x) => String(x).slice(0, 2000));
     if (!strings.length) return { translations: [] };
+    // Data minimisation: page text is sent to the AI provider. Personal data areas are excluded in the
+    // browser (data-private); as a second safeguard, strings containing an e-mail address are never sent.
+    const PERSONAL = /[^\s@]+@[^\s@]+\.[^\s@]+/;
     const hash = (t) => crypto.createHash('sha1').update(t).digest('hex');
-    const out = strings.map((s) => get('SELECT text FROM ui_translation_cache WHERE language = ? AND source_hash = ?', b.language, hash(s))?.text ?? null);
+    const out = strings.map((s) => (PERSONAL.test(s) ? s : get('SELECT text FROM ui_translation_cache WHERE language = ? AND source_hash = ?', b.language, hash(s))?.text ?? null));
     const missing = strings.filter((_, i) => out[i] == null);
     if (missing.length) {
       let res;
@@ -310,7 +313,8 @@ export function registerPublicRoutes(r) {
 
   r.post('/api/consent', async (ctx) => {
     const b = await ctx.json();
-    const categories = { necessary: true, preferences: !!b.preferences, analytics: !!b.analytics };
+    // No analytics or tracking is used: that category is always recorded as not granted.
+    const categories = { necessary: true, preferences: !!b.preferences, analytics: false };
     const consentId = typeof b.consentId === 'string' && /^[\w-]{8,64}$/.test(b.consentId) ? b.consentId : crypto.randomUUID();
     run('INSERT INTO consent_log (consent_id, user_id, categories, policy_version) VALUES (?,?,?,?)',
       consentId, ctx.user?.id ?? null, JSON.stringify(categories), config.policyVersion);

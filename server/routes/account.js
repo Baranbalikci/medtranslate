@@ -63,6 +63,19 @@ export function registerAccountRoutes(r) {
     return { user: publicUser(get('SELECT * FROM users WHERE id = ?', ctx.user.id)) };
   }, { auth: true });
 
+  // GDPR Art. 16 — change the e-mail address (confirmed with the current password).
+  r.post('/api/account/email', async (ctx) => {
+    rateLimit(`email:${ctx.user.id}`, 10, 3600_000);
+    const b = await ctx.json();
+    if (!verifyPassword(String(b.password || ''), ctx.user.password_hash)) throw bad('Password is incorrect.');
+    const mail = email(b.email);
+    if (mail === ctx.user.email) return { user: publicUser(ctx.user) };
+    if (get('SELECT 1 FROM users WHERE email = ? AND id <> ?', mail, ctx.user.id)) throw bad('An account with this e-mail already exists.');
+    run('UPDATE users SET email = ? WHERE id = ?', mail, ctx.user.id);
+    audit(ctx.user.id, 'user.email_changed', 'user', ctx.user.id);
+    return { user: publicUser(get('SELECT * FROM users WHERE id = ?', ctx.user.id)) };
+  }, { auth: true });
+
   r.post('/api/account/password', async (ctx) => {
     rateLimit(`pw:${ctx.user.id}`, 10, 3600_000);
     const b = await ctx.json();
@@ -106,25 +119,31 @@ export function registerAccountRoutes(r) {
     };
   }, { auth: true });
 
-  // GDPR Art. 15 / 20 — machine-readable export of all personal data.
+  // GDPR Art. 15 / 20 — machine-readable export of all personal data stored about the signed-in user.
   r.get('/api/account/export', (ctx) => {
     const uid = ctx.user.id;
+    const u = ctx.user;
     const data = {
       exportedAt: new Date().toISOString(),
-      notice: 'Personal data export pursuant to Art. 15 and Art. 20 GDPR.',
-      profile: publicUser(ctx.user),
-      progress: all('SELECT c.slug, p.position_sec, p.percent, p.last_language, p.started_at, p.updated_at, p.completed_at FROM progress p JOIN courses c ON c.id = p.course_id WHERE p.user_id = ?', uid),
+      notice: 'Personal data export pursuant to Art. 15 and Art. 20 GDPR. Passwords are stored only as a salted hash and are therefore not included.',
+      profile: { ...publicUser(u), lastLoginAt: u.last_login_at },
+      sessions: all('SELECT created_at, expires_at FROM sessions WHERE user_id = ? ORDER BY created_at', uid),
+      progress: all('SELECT c.slug, p.position_sec, p.max_position_sec, p.percent, p.last_language, p.started_at, p.updated_at, p.completed_at FROM progress p JOIN courses c ON c.id = p.course_id WHERE p.user_id = ?', uid),
       savedCourses: all('SELECT c.slug, s.created_at FROM saved_courses s JOIN courses c ON c.id = s.course_id WHERE s.user_id = ?', uid),
-      certificates: all('SELECT id, kind, issued_at, language FROM certificates WHERE user_id = ?', uid),
-      subscriptions: all('SELECT status, currency, amount_cents, started_at, current_period_end, canceled_at, provider FROM subscriptions WHERE user_id = ?', uid),
-      purchases: all('SELECT course_id, currency, amount_cents, status, created_at FROM purchases WHERE user_id = ?', uid),
-      invoices: all('SELECT number, description, currency, gross_cents, created_at FROM invoices WHERE user_id = ?', uid),
-      consents: all('SELECT categories, policy_version, created_at FROM consent_log WHERE user_id = ?', uid).map((c) => ({ ...c, categories: parseJson(c.categories, {}) })),
-      requests: all('SELECT type, status, created_at FROM complaints WHERE user_id = ?', uid),
+      certificates: all('SELECT ce.id, c.slug, ce.kind, ce.credit_amount, ce.credit_type, ce.accreditation_body, ce.issued_at, ce.language FROM certificates ce JOIN courses c ON c.id = ce.course_id WHERE ce.user_id = ?', uid),
+      learningPlan: all('SELECT c.slug, p.start_at, p.minutes, p.note, p.done, p.created_at FROM plan_items p JOIN courses c ON c.id = p.course_id WHERE p.user_id = ? ORDER BY p.start_at', uid),
+      reminderSettings: get('SELECT email_on, offsets, tz, updated_at FROM plan_prefs WHERE user_id = ?', uid) || null,
+      emailsSent: all('SELECT to_email, subject, kind, status, created_at FROM outbox WHERE user_id = ? ORDER BY id', uid),
+      subscriptions: all('SELECT status, currency, amount_cents, started_at, current_period_end, cancel_at_period_end, canceled_at, provider, withdrawal_waiver_at FROM subscriptions WHERE user_id = ?', uid),
+      purchases: all('SELECT c.slug, pu.currency, pu.amount_cents, pu.status, pu.provider, pu.withdrawal_waiver_at, pu.created_at FROM purchases pu JOIN courses c ON c.id = pu.course_id WHERE pu.user_id = ?', uid),
+      invoices: all('SELECT number, description, currency, net_cents, tax_cents, gross_cents, tax_rate, tax_country, billing_name, billing_email, created_at FROM invoices WHERE user_id = ?', uid),
+      consents: all('SELECT consent_id, categories, policy_version, created_at FROM consent_log WHERE user_id = ?', uid).map((c) => ({ ...c, categories: parseJson(c.categories, {}) })),
+      requests: all('SELECT type, name, email, organisation, reference_url, description, status, resolution, created_at, updated_at FROM complaints WHERE user_id = ?', uid),
+      activityLog: all("SELECT action, entity, created_at FROM audit_log WHERE user_id = ? ORDER BY id", uid),
     };
     ctx.res.writeHead(200, {
       'Content-Type': 'application/json; charset=utf-8',
-      'Content-Disposition': 'attachment; filename="medtranslate-data-export.json"',
+      'Content-Disposition': 'attachment; filename="mededvia-data-export.json"',
       'Cache-Control': 'no-store',
     });
     ctx.res.end(JSON.stringify(data, null, 2));
@@ -146,6 +165,10 @@ export function registerAccountRoutes(r) {
       }
       run('UPDATE invoices SET user_id = NULL WHERE user_id = ?', uid);
       run('UPDATE complaints SET user_id = NULL WHERE user_id = ?', uid);
+      // E-mail copies (reminders) have no retention duty: delete them with the account.
+      run('DELETE FROM outbox WHERE user_id = ? OR to_email = ?', uid, ctx.user.email);
+      // Activity entries of this user lose their link to the person (kept pseudonymised for security until the retention period ends).
+      run('UPDATE audit_log SET user_id = NULL, details = NULL WHERE user_id = ?', uid);
       run('DELETE FROM users WHERE id = ?', uid);
     });
     audit(null, 'user.deleted', 'user', uid);

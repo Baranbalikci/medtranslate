@@ -1,4 +1,4 @@
-// MedTranslate player
+// MedEdVia player
 // ─────────────────────────────────────────────────────────────────────────────
 // One <video> element for the whole session. Changing language never touches
 // video.src, so playback is never interrupted.

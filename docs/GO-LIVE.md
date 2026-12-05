@@ -43,3 +43,7 @@ speaker labels; a human checks it. Everything downstream already works from that
 Signed licence contracts · lawyer review of all legal texts · real operator details (env `OPERATOR_*`) ·
 Stripe keys + tax adviser · mail service (password reset, cancellation confirmations) · native medical
 reviewers per language · real CDN/HLS video · monitoring and backups · 2FA for admins.
+
+**Privacy (GDPR) checklist:** see `docs/datenschutz/BERICHT.md` (open points, placeholders to fill in,
+items for legal review), plus the records of processing (`VVT.md`), TOMs/deletion concept and the data-breach
+procedure in the same folder. Schedule `npm run backup` (e.g. daily cron) and store encrypted copies off-site.

@@ -83,7 +83,7 @@ export function registerPlanRoutes(r) {
     const ok = id && t.length === 32 && t === unsubToken(id);
     if (ok) run('UPDATE plan_prefs SET email_on = 0 WHERE user_id = ?', id);
     ctx.res.writeHead(ok ? 200 : 400, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
-    ctx.res.end(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>MedTranslate</title><body style="font-family:system-ui;max-width:480px;margin:15vh auto;padding:0 20px"><h2>${ok ? 'Reminder e-mails switched off' : 'This link is not valid'}</h2><p>${ok ? 'You will no longer receive planner reminders. You can switch them on again in your planner.' : 'Please manage reminders in your planner.'}</p><p><a href="/planner">Open planner</a></p>`);
+    ctx.res.end(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>MedEdVia</title><body style="font-family:system-ui;max-width:480px;margin:15vh auto;padding:0 20px"><h2>${ok ? 'Reminder e-mails switched off' : 'This link is not valid'}</h2><p>${ok ? 'You will no longer receive planner reminders. You can switch them on again in your planner.' : 'Please manage reminders in your planner.'}</p><p><a href="/planner">Open planner</a></p>`);
   });
 
   r.delete('/api/plan/:id', (ctx) => { run('DELETE FROM plan_items WHERE id = ? AND user_id = ?', Number(ctx.params.id), ctx.user.id); return { ok: true }; }, AUTH);
@@ -94,12 +94,12 @@ export function registerPlanRoutes(r) {
     const stamp = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
     const events = rows.map((x) => {
       const c = loadCourseById(x.course_id); if (!c) return '';
-      return ['BEGIN:VEVENT', `UID:plan-${x.id}@medtranslate`, `DTSTAMP:${stamp}`, `DTSTART:${icsTime(x.start_at)}`, `DTEND:${icsTime(addMin(x.start_at, x.minutes))}`,
-        `SUMMARY:${esc('MedTranslate: ' + c.title)}`, `DESCRIPTION:${esc(`${c.provider_name}\n${config.publicUrl}/courses/${c.slug}${x.note ? '\n' + x.note : ''}`)}`,
+      return ['BEGIN:VEVENT', `UID:plan-${x.id}@mededvia`, `DTSTAMP:${stamp}`, `DTSTART:${icsTime(x.start_at)}`, `DTEND:${icsTime(addMin(x.start_at, x.minutes))}`,
+        `SUMMARY:${esc('MedEdVia: ' + c.title)}`, `DESCRIPTION:${esc(`${c.provider_name}\n${config.publicUrl}/courses/${c.slug}${x.note ? '\n' + x.note : ''}`)}`,
         `URL:${config.publicUrl}/courses/${c.slug}`, 'END:VEVENT'].join('\r\n');
     }).filter(Boolean);
-    const body = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//MedTranslate//Learning plan//EN', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:MedTranslate learning plan', ...events, 'END:VCALENDAR'].join('\r\n') + '\r\n';
-    ctx.res.writeHead(200, { 'Content-Type': 'text/calendar; charset=utf-8', 'Content-Disposition': 'attachment; filename="medtranslate-plan.ics"', 'Cache-Control': 'no-store' });
+    const body = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//MedEdVia//Learning plan//EN', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:MedEdVia learning plan', ...events, 'END:VCALENDAR'].join('\r\n') + '\r\n';
+    ctx.res.writeHead(200, { 'Content-Type': 'text/calendar; charset=utf-8', 'Content-Disposition': 'attachment; filename="mededvia-plan.ics"', 'Cache-Control': 'no-store' });
     ctx.res.end(body);
   }, AUTH);
 }

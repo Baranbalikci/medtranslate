@@ -14,7 +14,7 @@ export const addMinutes = (iso, m) => localIso(new Date(parseLocal(iso).getTime(
 /** Link that opens a prefilled event in Google Calendar (works from any page, no download needed). */
 export function googleCalendarUrl(item) {
   const c = item.course; const fmt = (iso) => iso.replace(/[-:]/g, '') + '00';
-  const q = new URLSearchParams({ action: 'TEMPLATE', text: `MedTranslate: ${c.title}`, dates: `${fmt(item.startAt)}/${fmt(addMinutes(item.startAt, item.minutes))}`,
+  const q = new URLSearchParams({ action: 'TEMPLATE', text: `MedEdVia: ${c.title}`, dates: `${fmt(item.startAt)}/${fmt(addMinutes(item.startAt, item.minutes))}`,
     details: `${c.provider.name}\n${location.origin}/courses/${c.slug}${item.note ? '\n' + item.note : ''}` });
   return `https://calendar.google.com/calendar/render?${q}`;
 }

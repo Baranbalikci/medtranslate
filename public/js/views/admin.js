@@ -41,7 +41,7 @@ export default function adminView() {
         <span class="small muted">Every change is recorded in the audit log.</span></div></section>
       <div class="container wide dash" style="grid-template-columns:230px 1fr">
         <nav class="dash-nav" aria-label="Admin">${TABS.filter((t) => t[3].includes(u.role)).map(([k, l, i]) => html`<a href="/admin${k ? '/' + k : ''}" class="${tab === k ? 'active' : ''}">${icon(i, 17)} ${l}</a>`)}</nav>
-        <div>${body}</div>
+        <div data-private>${body}</div>
       </div>`;
     },
 

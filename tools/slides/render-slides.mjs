@@ -45,7 +45,7 @@ function slideHtml({ c, topic, accent, hero, k, total, heading, isTitle, duratio
   .foot{position:absolute;left:72px;right:72px;bottom:42px;display:flex;justify-content:space-between;font-size:15px;color:#7C8DA6}
   .demo{display:inline-flex;gap:8px;align-items:center}.demo b{padding:2px 9px;border-radius:6px;background:#FBBF2426;color:#FBBF24;font-weight:700;letter-spacing:.08em;font-size:13px}
   </style><div class="grid"></div><div class="hero">${svg}</div>
-  <div class="brand"><span class="logo"><svg width="20" height="20" viewBox="0 0 32 32"><path d="M9 21V11l7 6 7-6v10" fill="none" stroke="#22D3EE" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Med<b>Translate</b></div>
+  <div class="brand"><span class="logo"><svg width="20" height="20" viewBox="0 0 32 32"><path d="M9 21V11l7 6 7-6v10" fill="none" stroke="#22D3EE" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>MedEd<b>Via</b></span></div>
   <div class="left"><span class="tag">${esc(topic)}</span>
   ${isTitle ? '' : `<div class="num">${String(k).padStart(2, '0')} / ${String(total - 1).padStart(2, '0')}</div>`}
   <h1>${esc(heading)}</h1>

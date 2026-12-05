@@ -1,4 +1,5 @@
 import { userFromRequest } from './auth.js';
+import { config } from './config.js';
 
 export class HttpError extends Error {
   constructor(status, message, details) { super(message); this.status = status; this.details = details; }
@@ -66,7 +67,8 @@ export function context(req, res, url, params) {
   return {
     req, res, url, params, user,
     query: Object.fromEntries(url.searchParams),
-    ip: (req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.socket.remoteAddress,
+    // Used only in memory for rate limiting; never written to the database or logs.
+    ip: (config.trustProxy && (req.headers['x-forwarded-for'] || '').split(',')[0].trim()) || req.socket.remoteAddress,
     json: () => readJson(req),
   };
 }

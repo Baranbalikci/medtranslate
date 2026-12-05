@@ -4,8 +4,9 @@ import { post } from '../api.js';
 
 export default {
   title: 'Contact',
-  render: () => {
+  render: (ctx) => {
     const u = state.user;
+    const privacy = ctx?.query?.type === 'privacy';
     return html`
     <section class="page-head"><div class="container"><span class="eyebrow">Contact</span><h1>Get in touch</h1>
       <p class="lead">Questions about courses, your account or our platform? We usually reply within two working days.</p></div></section>
@@ -14,7 +15,7 @@ export default {
         <div class="form-grid">
           <label class="field"><span>Name</span><input name="name" required maxlength="120" autocomplete="name" value="${u ? `${u.firstName} ${u.lastName}` : ''}"></label>
           <label class="field"><span>E-mail</span><input name="email" type="email" required autocomplete="email" value="${u?.email || ''}"></label>
-          <label class="field full"><span>Topic</span><select name="type"><option value="general">General question</option><option value="medical_content">Medical content</option><option value="translation_error">Translation error</option><option value="privacy">Privacy / data protection request</option></select></label>
+          <label class="field full"><span>Topic</span><select name="type"><option value="general">General question</option><option value="medical_content">Medical content</option><option value="translation_error">Translation error</option><option value="privacy" ${privacy ? 'selected' : ''}>Privacy / data protection request</option></select></label>
           <label class="field full"><span>Message</span><textarea name="description" required maxlength="6000" rows="6"></textarea></label>
         </div>
         <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">

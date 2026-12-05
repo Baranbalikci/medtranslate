@@ -184,12 +184,12 @@ export function skeletonCards(n = 6) {
 }
 
 // ── toast ────────────────────────────────────────────────────────────────────
-export function toast(message, type = 'info', ms = 4200) {
+export function toast(message, type = 'info', ms = 4200, { private: priv = false } = {}) {
   let host = $('#toasts');
   if (!host) { host = document.createElement('div'); host.id = 'toasts'; host.setAttribute('aria-live', 'polite'); document.body.append(host); }
   const el = document.createElement('div');
   el.className = `toast toast-${type}`;
-  el.innerHTML = `${icon(type === 'error' ? 'alert' : type === 'success' ? 'check' : 'info', 18)}<span>${esc(message)}</span>`;
+  el.innerHTML = `${icon(type === 'error' ? 'alert' : type === 'success' ? 'check' : 'info', 18)}<span${priv ? ' data-private' : ''}>${esc(message)}</span>`;
   host.append(el);
   requestAnimationFrame(() => el.classList.add('show'));
   setTimeout(() => { el.classList.remove('show'); setTimeout(() => el.remove(), 300); }, ms);

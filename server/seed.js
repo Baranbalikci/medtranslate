@@ -159,7 +159,15 @@ function ensureAdmin() {
   console.log('\n┌──────────────────────────────────────────────────────────────');
   console.log('│ Admin account created');
   console.log(`│   E-mail:   ${config.adminEmail}`);
-  console.log(`│   Password: ${config.adminPassword ? '(from ADMIN_PASSWORD)' : password}`);
+  // In production the generated password never goes to the log (logs are often shipped to third parties):
+  // it is written once to a file only the server user can read.
+  let shown = config.adminPassword ? '(from ADMIN_PASSWORD)' : password;
+  if (!config.adminPassword && config.env === 'production') {
+    const file = path.join(config.dataDir, '.initial-admin-password');
+    fs.writeFileSync(file, password + '\n', { mode: 0o600 });
+    shown = `(written to ${file} — delete the file after the first login)`;
+  }
+  console.log(`│   Password: ${shown}`);
   console.log('│ Change it after first login (Account → Settings).');
   console.log('└──────────────────────────────────────────────────────────────\n');
 }

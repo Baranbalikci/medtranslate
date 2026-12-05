@@ -14,7 +14,7 @@ Engines (both run fully offline):
 Languages without a usable engine (e.g. ja, ha) stay subtitle-only.
 
 Usage (see tools/audio/README.md):
-    python tools/audio/generate_audio.py --db data/medtranslate.db --voices <dir>
+    python tools/audio/generate_audio.py --db data/mededvia.db --voices <dir>
 """
 import argparse
 import json
@@ -146,7 +146,9 @@ def mux_original(video, pcm):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--db", default=os.path.join(ROOT, "data", "medtranslate.db"))
+    _legacy = os.path.join(ROOT, "data", "medtranslate.db")
+    _db = os.path.join(ROOT, "data", "mededvia.db")
+    ap.add_argument("--db", default=_legacy if os.path.exists(_legacy) and not os.path.exists(_db) else _db)
     ap.add_argument("--voices", default=os.path.join(os.path.dirname(__file__), "voices"))
     ap.add_argument("--only", nargs="*", help="limit to these course slugs")
     ap.add_argument("--langs", nargs="*", help="limit dubbed languages (and skip the original track)")

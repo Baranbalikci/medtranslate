@@ -7,7 +7,8 @@ import { whenIdle } from './priority.js';
 import { prefs, state } from './store.js';
 import { html, icon, esc } from './ui.js';
 
-const SKIP = 'script,style,noscript,code,pre,.mono,[data-notranslate],select,.p-tag,.p-toast,.p-time,#tp-status,#tp-note,.p-subs,.tp-body,.lname,.lm-search,.tv-sub,.tv-langs,.marquee,.launch-langs,.lchip,.lang-pill,.lang-chip,#tx-pill,.tx-chooser,.logo';
+// [data-private]: personal data (names, e-mail addresses, notes, admin views) is never sent for AI translation.
+const SKIP = 'script,style,noscript,code,pre,.mono,[data-notranslate],[data-private],select,.p-tag,.p-toast,.p-time,#tp-status,#tp-note,.p-subs,.tp-body,.lname,.lm-search,.tv-sub,.tv-langs,.marquee,.launch-langs,.lchip,.lang-pill,.lang-chip,#tx-pill,.tx-chooser,.logo';
 const ATTRS = ['placeholder', 'aria-label', 'title'];
 const LETTER = /\p{L}{2,}/u;
 
@@ -209,7 +210,7 @@ export function openChooser({ firstVisit = false } = {}) {
     <div class="txc-aurora" aria-hidden="true"></div>
     <div class="txc-stage">
       <section class="txc-left" aria-hidden="true">
-        <div class="txc-brand"><svg width="28" height="28" viewBox="0 0 32 32"><defs><linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0EA5E9"/><stop offset="1" stop-color="#22D3EE"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="#0A1A33" stroke="rgba(255,255,255,.18)"/><path d="M9 21V11l7 6 7-6v10" fill="none" stroke="url(#cg)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="25" cy="8" r="2.4" fill="#22D3EE"/></svg><span>Med<b>Translate</b></span></div>
+        <div class="txc-brand"><svg width="28" height="28" viewBox="0 0 32 32"><defs><linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0EA5E9"/><stop offset="1" stop-color="#22D3EE"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="#0A1A33" stroke="rgba(255,255,255,.18)"/><path d="M9 21V11l7 6 7-6v10" fill="none" stroke="url(#cg)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="25" cy="8" r="2.4" fill="#22D3EE"/></svg><span>MedEd<b>Via</b></span></div>
         <div class="txc-globe"><canvas id="txc-canvas"></canvas></div>
         <div class="txc-greet">${GREETINGS.map(([c, t], i) => html`<span style="--i:${i}" dir="${c === 'ar' ? 'rtl' : 'ltr'}">${t}</span>`)}</div>
         <div class="txc-facts"><span><b>${m.languages.length}</b> languages</span><span><b>Español</b> &amp; <b>Português</b> first</span><span><b>AI</b> subtitles · voice · website</span></div>

@@ -41,7 +41,7 @@ const pipelineSvg = () => html`<svg class="tech-pipe" viewBox="0 0 560 300" role
 
 export default {
   title: 'Technology',
-  description: 'How MedTranslate translates, subtitles and dubs medical education with AI — and keeps humans in control.',
+  description: 'How MedEdVia translates, subtitles and dubs medical education with AI — and keeps humans in control.',
   render() {
     const i = state.meta.integrations;
     const st = (ok, off) => html`<span class="tech-state ${ok ? 'on' : 'off'}">${ok ? 'connected' : off}</span>`;

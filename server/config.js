@@ -26,7 +26,9 @@ export const config = {
   host: env.HOST || '0.0.0.0',
   publicUrl: env.PUBLIC_URL || `http://localhost:${env.PORT || 3000}`,
   dataDir: DATA_DIR,
-  dbPath: env.DB_PATH || path.join(DATA_DIR, 'medtranslate.db'),
+  // Database file. Installations created before the rename keep using their existing file.
+  dbPath: env.DB_PATH || (fs.existsSync(path.join(DATA_DIR, 'medtranslate.db')) && !fs.existsSync(path.join(DATA_DIR, 'mededvia.db'))
+    ? path.join(DATA_DIR, 'medtranslate.db') : path.join(DATA_DIR, 'mededvia.db')),
   publicDir: path.join(ROOT, 'public'),
   mediaDir: env.MEDIA_DIR || path.join(ROOT, 'media'),
   uploadDir: path.join(DATA_DIR, 'uploads'),
@@ -34,7 +36,7 @@ export const config = {
   cookieSecure: env.COOKIE_SECURE ? env.COOKIE_SECURE === 'true' : (env.PUBLIC_URL || '').startsWith('https://'),
   sessionDays: 30,
   maxUploadBytes: Number(env.MAX_UPLOAD_MB || 500) * 1024 * 1024,
-  adminEmail: env.ADMIN_EMAIL || 'admin@medtranslate.local',
+  adminEmail: env.ADMIN_EMAIL || 'admin@mededvia.local',
   adminPassword: env.ADMIN_PASSWORD || null,
 
   // AI translation (Anthropic Claude). Not connected unless a key is configured.
@@ -46,7 +48,7 @@ export const config = {
   stripeWebhookSecret: env.STRIPE_WEBHOOK_SECRET || null,
 
   // Transactional e-mail (Resend HTTP API). Without a key, e-mails are only written to the admin outbox.
-  mail: { resendApiKey: env.RESEND_API_KEY || null, from: env.MAIL_FROM || 'MedTranslate <reminders@example.invalid>' },
+  mail: { resendApiKey: env.RESEND_API_KEY || null, from: env.MAIL_FROM || 'MedEdVia <reminders@example.invalid>' },
 
   // Server-side neural TTS for dubbed audio tracks. Not connected by default.
   ttsProvider: env.TTS_PROVIDER || null,
@@ -64,5 +66,15 @@ export const config = {
   },
   // Launch focus: only courses of this specialty are public. '' = all specialties; unset = use the admin setting.
   launchFocus: env.LAUNCH_FOCUS,
-  policyVersion: '2026-11-draft-1',
+  policyVersion: '2026-12-draft-2',
+  // Reverse proxy in front of the app: only then is X-Forwarded-For trusted for the client IP (rate limiting).
+  trustProxy: env.TRUST_PROXY === 'true',
+  // Retention periods in days (Art. 5 (1) e GDPR). Applied by the daily clean-up job (server/services/retention.js).
+  retention: {
+    outboxDays: Number(env.RETENTION_OUTBOX_DAYS || 90),          // copies of e-mails sent (reminders)
+    auditDays: Number(env.RETENTION_AUDIT_DAYS || 365),           // security / activity log
+    consentDays: Number(env.RETENTION_CONSENT_DAYS || 1095),      // proof of consent (3 years)
+    closedRequestsDays: Number(env.RETENTION_REQUESTS_DAYS || 1095), // closed contact/legal requests and cancellations (3 years, § 195 BGB)
+    partnerInquiryDays: Number(env.RETENTION_PARTNER_DAYS || 730),   // partner enquiries that did not lead to a contract
+  },
 };

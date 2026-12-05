@@ -17,14 +17,17 @@ const safeLS = {
 export function loadConsent() {
   try { state.consent = JSON.parse(safeLS.get(CONSENT_KEY)); } catch { state.consent = null; }
   if (state.consent && state.meta && state.consent.policyVersion !== state.meta.policyVersion) state.consent = null;
+  // A choice is asked again after 12 months (proof of consent is kept for 3 years, see retention).
+  if (state.consent?.at && Date.now() - Date.parse(state.consent.at) > 365 * 864e5) state.consent = null;
   return state.consent;
 }
 
-export async function saveConsent({ preferences, analytics }) {
-  const res = await post('/api/consent', { preferences, analytics, consentId: state.consent?.consentId });
+export async function saveConsent({ preferences }) {
+  const res = await post('/api/consent', { preferences, consentId: state.consent?.consentId });
   state.consent = { ...res.categories, consentId: res.consentId, policyVersion: res.policyVersion, at: new Date().toISOString() };
   safeLS.set(CONSENT_KEY, JSON.stringify(state.consent));
-  if (!preferences) for (const k of Object.keys(localStorage)) if (k.startsWith('mt_pref_')) safeLS.del(k);
+  // Withdrawal: optional data is removed from this device right away.
+  if (!preferences) { try { for (const k of Object.keys(localStorage)) if (k.startsWith('mt_pref_')) safeLS.del(k); } catch { /* storage unavailable */ } }
   emit();
 }
 

@@ -61,7 +61,7 @@ export default function authView(ctx) {
             ${pwField('current-password')}
             <button class="btn btn-primary btn-block btn-lg" type="submit">Sign in ${icon('arrow', 17)}</button>
           </form>
-          <div class="ac-sep"><span>New to MedTranslate?</span></div>
+          <div class="ac-sep"><span>New to MedEdVia?</span></div>
           <a class="btn btn-ghost btn-block" href="/register${nq}">Create a free account</a>
           <p class="xs muted center" style="margin-top:16px">Forgot your password? Password reset by e-mail requires a configured mail service — please <a href="/contact">contact support</a>.</p>
         </div></div></div>`;
@@ -167,7 +167,7 @@ export default function authView(ctx) {
         try {
           const { user } = await post(isRegister ? '/api/auth/register' : '/api/auth/login', formData(form));
           state.user = user; emit();
-          toast(isRegister ? `Welcome, ${user.firstName}!` : 'Signed in.', 'success');
+          toast(isRegister ? `Welcome, ${user.firstName}!` : 'Signed in.', 'success', 4200, { private: isRegister });
           c.navigate(safeNext(c.query.next), { replace: true });
         } catch (err) {
           formError(form, err.message); setBusy(btn, false);

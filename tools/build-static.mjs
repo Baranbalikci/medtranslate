@@ -1,4 +1,4 @@
-// Builds a self-contained static demo of MedTranslate (no server needed), e.g.
+// Builds a self-contained static demo of MedEdVia (no server needed), e.g.
 // for previewing inside Claude as an Artifact or on any static host.
 //
 //   npm run build:static        → dist/static/index.html + media/
@@ -27,7 +27,7 @@ async function snapshot() {
   });
   try {
     for (let i = 0; i < 60; i++) { try { if ((await fetch(`${BASE}/api/meta`)).ok) break; } catch { /* starting */ } await new Promise((r) => setTimeout(r, 100)); }
-    const login = await fetch(`${BASE}/api/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'medtranslate' }, body: JSON.stringify({ email: 'admin@medtranslate.local', password: PW }) });
+    const login = await fetch(`${BASE}/api/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'mededvia' }, body: JSON.stringify({ email: 'admin@mededvia.local', password: PW }) });
     const cookie = login.headers.getSetCookie().find((c) => c.startsWith('mt_session=')).split(';')[0];
     const get = (p) => fetch(BASE + p, { headers: { Cookie: cookie } }).then((r) => r.json());
     const rel = (u) => (u ? u.replace(/^\/media\//, 'media/') : u);
@@ -88,7 +88,7 @@ for (const c of Object.values(snap.courses)) {
     fs.copyFileSync(path.join(ROOT, t.audioUrl.replace(/\.mp4$/, '.m4a')), path.join(OUT, t.audioUrl));
   }
 }
-const page = `<title>MedTranslate</title>
+const page = `<title>MedEdVia</title>
 <meta name="description" content="Medical knowledge without language barriers — interactive demo">
 <style>${css}</style>
 <a class="skip-link" href="#main">Skip to content</a>

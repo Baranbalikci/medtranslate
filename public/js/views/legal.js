@@ -43,44 +43,118 @@ function content(page, op, version) {
 
     case 'datenschutz': return html`
       <h1>Datenschutzerklärung</h1>
-      <p>Stand: ${version}</p>
+      <p>Stand: ${version}. Diese Erklärung informiert nach Art. 13 und 14 DSGVO darüber, welche personenbezogenen Daten MedEdVia („wir“) verarbeitet, wofür, auf welcher Rechtsgrundlage, wie lange und an wen sie gegebenenfalls weitergegeben werden. Sie beschreibt ausschließlich Verarbeitungen, die in dieser Plattform technisch umgesetzt sind.</p>
+
       <h2>1. Verantwortlicher</h2>
-      <p>${O.name}, ${O.address}, E-Mail: ${O.email}</p>
-      <h2>2. Datenschutzbeauftragte/r</h2><p>${O.dpo}</p>
-      <h2>3. Überblick</h2>
-      <p>Wir verarbeiten personenbezogene Daten nur, soweit dies für den Betrieb der Plattform, die Durchführung des Nutzungsvertrags, die Erfüllung gesetzlicher Pflichten oder auf Grundlage Ihrer Einwilligung erforderlich ist (Grundsatz der Datenminimierung, Art. 5 Abs. 1 lit. c DSGVO). Wir setzen keine Werbe-Tracker und keine Drittanbieter-Schriftarten oder -CDNs ein.</p>
+      <p>${O.name}<br>${O.address}<br>Vertreten durch: ${O.rep}<br>E-Mail: ${O.email} · Telefon: ${O.phone}</p>
+      <h2>2. Datenschutzbeauftragte/r und Kontakt für Datenschutzfragen</h2>
+      <p>${O.dpo}</p>
+      <p>Für alle Datenschutzanliegen können Sie das <a href="/contact?type=privacy">Kontaktformular (Thema „Privacy / data protection request“)</a> nutzen oder uns per E-Mail an ${O.email} schreiben.</p>
+
+      <h2>3. Grundsätze</h2>
+      <ul>
+        <li>Wir setzen <b>keine Analyse-, Tracking- oder Werbedienste</b>, keine Social-Media-Plugins und keine Schriftarten oder Skripte von Drittservern ein. Die Plattform lädt technisch erzwungen (Content-Security-Policy) nur eigene Dateien.</li>
+        <li>Es werden <b>keine Gesundheitsdaten von Patientinnen und Patienten</b> verarbeitet. Die Plattform dient der Fortbildung von Fachpersonal.</li>
+        <li>Es findet <b>keine automatisierte Entscheidungsfindung und kein Profiling</b> im Sinne von Art. 22 DSGVO statt.</li>
+      </ul>
+
       <h2>4. Verarbeitungen im Einzelnen</h2>
-      <h3>4.1 Bereitstellung der Website / Server-Logfiles</h3>
-      <p>Beim Aufruf werden technisch notwendige Daten (IP-Adresse, Zeitpunkt, angeforderte Ressource, User-Agent) verarbeitet. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (sicherer Betrieb). Speicherdauer: ${ph('[z. B. 7 Tage]')}.</p>
-      <h3>4.2 Nutzerkonto</h3>
-      <p>Pflichtangaben: Vor- und Nachname, E-Mail-Adresse, Passwort (nur als Hash gespeichert), Land (Lizenzgebiet, Umsatzsteuer), bevorzugte Sprache. Freiwillig: Beruf, Fachgebiet. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO.</p>
-      <h3>4.3 Lernfortschritt, Merkliste, Teilnahmebestätigungen</h3>
-      <p>Wiedergabeposition, Fortschritt, zuletzt genutzte Sprache, gespeicherte Kurse und Abschlussnachweise. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO. Es werden keine Gesundheitsdaten von Patientinnen und Patienten verarbeitet.</p>
-      <h3>4.4 Zahlungen und Rechnungen</h3>
-      <p>Zahlungen werden über einen Zahlungsdienstleister abgewickelt ${ph('[z. B. Stripe Payments Europe Ltd., Irland]')}. Kartendaten erreichen unsere Server nicht. Rechnungsdaten bewahren wir gemäß § 147 AO / § 257 HGB bis zu 10 Jahre auf (Art. 6 Abs. 1 lit. c DSGVO).</p>
-      <h3>4.5 Kontakt-, Partner- und Meldeformulare</h3>
-      <p>Die angegebenen Daten verwenden wir ausschließlich zur Bearbeitung Ihres Anliegens (Art. 6 Abs. 1 lit. b bzw. f DSGVO). Löschung nach Abschluss, sofern keine Aufbewahrungspflichten bestehen.</p>
-      <h3>4.6 KI-Übersetzung</h3>
-      <p>Zur Übersetzung werden ausschließlich die Transkripte der lizenzierten Kursvideos an den KI-Dienstleister ${ph('[z. B. Anthropic]')} übermittelt — keine Nutzerdaten. ${ph('[AVV / Datenübermittlungsgrundlage prüfen]')}</p>
-      <h3>4.7 KI-Sprachausgabe im Browser</h3>
-      <p>In der Demo-Version wird die KI-Stimme über die Sprachsynthese Ihres Browsers/Betriebssystems erzeugt. Je nach Browser kann der Text der Untertitel dabei an den Sprachdienst des Browserherstellers übertragen werden. Es werden keine personenbezogenen Daten übermittelt.</p>
-      <h3>4.8 Cookies und lokale Speicherung</h3>
-      <p>Siehe <a href="/legal/cookies">Cookie-Richtlinie</a>. Rechtsgrundlage: § 25 Abs. 2 TDDDG (unbedingt erforderlich) bzw. § 25 Abs. 1 TDDDG i. V. m. Art. 6 Abs. 1 lit. a DSGVO (Einwilligung).</p>
-      <h2>5. Empfänger und Auftragsverarbeiter</h2>
-      <p>${ph('[Hosting-Anbieter, CDN, Zahlungsdienstleister, E-Mail-Dienst, KI-Dienstleister — jeweils mit Sitz und AVV nach Art. 28 DSGVO aufführen]')}</p>
+
+      <h3>4.1 Aufruf der Website, Hosting und Protokolle</h3>
+      <p>Beim Aufruf überträgt Ihr Browser technisch notwendig Ihre IP-Adresse, Datum und Uhrzeit, die angeforderte Adresse und Angaben zum Browser (User-Agent). Unsere Anwendung selbst schreibt <b>keine Zugriffsprotokolle</b> und speichert IP-Adressen nicht in der Datenbank. Die IP-Adresse wird nur im Arbeitsspeicher kurzzeitig zur Missbrauchsabwehr (Begrenzung der Anzahl von Anmelde-, Registrierungs- und Formularversuchen) verwendet und spätestens nach einer Stunde verworfen. Fehlerprotokolle enthalten technische Fehlermeldungen, aber keine IP-Adressen.</p>
+      <p>Die Plattform wird betrieben bei: ${ph('[Hosting-Anbieter, Sitz, Serverstandort; Speicherdauer der Zugriffsprotokolle des Hosters bzw. Reverse-Proxys]')}. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einem sicheren und stabilen Betrieb) sowie Art. 6 Abs. 1 lit. b DSGVO, soweit Sie die Plattform im Rahmen eines Nutzungsvertrags verwenden.</p>
+
+      <h3>4.2 Registrierung, Anmeldung und Nutzerkonto</h3>
+      <p><b>Daten:</b> Vor- und Nachname, E-Mail-Adresse, Passwort, Land, bevorzugte Sprache; freiwillig Beruf (und, falls angeboten, Fachgebiet). Ihre Bestätigungen (Fachkreise, Nutzungsbedingungen) sind Voraussetzung für die Registrierung. Außerdem speichern wir Zeitpunkt der Registrierung und der letzten Anmeldung.</p>
+      <p><b>Passwörter</b> werden ausschließlich als gesalzener Hash (scrypt) gespeichert; wir kennen Ihr Passwort nicht. Nach der Anmeldung erhalten Sie ein Sitzungs-Cookie mit einer Zufallskennung; auf dem Server wird nur ein Hash dieser Kennung gespeichert. Sitzungen enden nach 30 Tagen oder bei Abmeldung; bei einer Passwortänderung werden alle Sitzungen beendet.</p>
+      <p><b>Zweck:</b> Bereitstellung des Kontos und der gebuchten Inhalte; das Land dient der Prüfung von Lizenzgebieten und der Umsatzsteuer. <b>Rechtsgrundlage:</b> Art. 6 Abs. 1 lit. b DSGVO. Ohne die Pflichtangaben kann kein Konto angelegt werden. <b>Speicherdauer:</b> bis zur Löschung des Kontos, die Sie jederzeit selbst in den <a href="/account/settings">Kontoeinstellungen</a> vornehmen können.</p>
+
+      <h3>4.3 Lernfortschritt, Merkliste und Teilnahmebestätigungen</h3>
+      <p>Wir speichern Wiedergabeposition, Fortschritt, die zuletzt genutzte Sprache, gemerkte Kurse und ausgestellte Teilnahme- oder CME-Nachweise. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO. Speicherdauer: bis zur Kontolöschung.</p>
+      <p><b>Wichtig zu Nachweisen:</b> Jeder Nachweis hat eine zufällige, nicht erratbare Kennung und eine Prüfadresse (<span class="mono">/certificates/…</span>). Wer diese Adresse kennt, kann Ihren Namen, den Kurs, die Sprache und das Ausstellungsdatum sehen – damit z. B. ein Arbeitgeber den Nachweis prüfen kann. Geben Sie die Adresse nur weiter, wenn Sie das möchten. Mit der Kontolöschung wird der Nachweis gelöscht.</p>
+
+      <h3>4.4 Lernkalender und E-Mail-Erinnerungen</h3>
+      <p>Im Lernkalender speichern wir die geplanten Kurse, Zeitpunkt, Dauer und Ihre optionale Notiz. E-Mail-Erinnerungen sind <b>standardmäßig ausgeschaltet</b>; wenn Sie sie einschalten, speichern wir die gewählten Erinnerungszeitpunkte und Ihre Zeitzone. Jede Erinnerung enthält einen Link zum Abschalten. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO (von Ihnen angeforderte Funktion).</p>
+      <p>Für den Versand nutzen wir, sofern eingerichtet, den E-Mail-Dienst <b>Resend</b> (Resend, Inc., USA). Übermittelt werden Ihre E-Mail-Adresse, Ihr Vorname, Kurstitel, Termin und ggf. Ihre Notiz. Eine Kopie jeder Nachricht speichern wir zur Nachvollziehbarkeit 90 Tage. Ist kein E-Mail-Dienst eingerichtet, wird nichts versendet.</p>
+      <p>Den Kalender können Sie als .ics-Datei herunterladen. Über die Schaltfläche „Google“ öffnen Sie Google Kalender; dabei werden Kurstitel, Termin und Notiz <b>erst durch Ihren Klick</b> an Google (Google LLC, USA, bzw. Google Ireland Ltd.) übertragen, das insoweit eigenverantwortlich handelt.</p>
+
+      <h3>4.5 Zahlungen und Rechnungen</h3>
+      <p>Kostenpflichtige Abonnements und Kurse werden, sofern eingerichtet, über <b>Stripe</b> abgewickelt (für Kundinnen und Kunden im EWR: Stripe Payments Europe, Limited, Irland; Konzernunternehmen u. a. in den USA). Wir übermitteln Ihre E-Mail-Adresse, Produkt, Betrag und eine interne Bestellkennung; Zahlungsdaten geben Sie direkt bei Stripe ein, sie erreichen unsere Server nicht. Stripe verarbeitet Daten auch eigenverantwortlich, z. B. zur Betrugsprävention und Erfüllung gesetzlicher Pflichten. ${ph('[Stripe-Datenschutzhinweise verlinken; Rolle und Vertragsgrundlage prüfen]')} Ohne eingerichteten Zahlungsdienst läuft die Plattform im Demo-Modus, in dem kein Geld fließt.</p>
+      <p>Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO; für Rechnungen Art. 6 Abs. 1 lit. c DSGVO i. V. m. § 147 AO und § 257 HGB. Rechnungen bewahren wir für die gesetzliche Frist auf ${ph('[derzeit 8 bzw. 10 Jahre – steuerlich prüfen]')}; nach einer Kontolöschung ohne Verknüpfung zum Konto.</p>
+
+      <h3>4.6 Kontakt-, Melde-, Kündigungs- und Partnerformulare</h3>
+      <p>Wenn Sie uns über das Kontaktformular, das Formular für rechtliche Meldungen (einschließlich Meldungen nach Art. 16 DSA), die Kündigungsseite oder das Partnerformular schreiben, verarbeiten wir die von Ihnen eingegebenen Daten (z. B. Name, E-Mail-Adresse, Organisation, Nachricht) zur Bearbeitung Ihres Anliegens. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO (Vertragsbezug, Kündigungen), Art. 6 Abs. 1 lit. c DSGVO (gesetzliche Pflichten, z. B. Kündigungsbestätigung, DSA-Meldeverfahren, Betroffenenanfragen) bzw. Art. 6 Abs. 1 lit. f DSGVO (Beantwortung sonstiger Anfragen).</p>
+      <p><b>Speicherdauer:</b> abgeschlossene Anfragen und Kündigungen 3 Jahre (regelmäßige Verjährungsfrist, § 195 BGB), Partneranfragen ohne Vertragsabschluss 2 Jahre; danach automatische Löschung. Offene Anfragen werden bis zu ihrer Erledigung gespeichert.</p>
+
+      <h3>4.7 KI-Übersetzung</h3>
+      <p>Für Untertitel, Live-Übersetzung und die Übersetzung der Website nutzen wir, sofern eingerichtet, die KI-Modelle von <b>Anthropic</b> (Anthropic PBC, USA). Übermittelt werden <b>nur Kurstranskripte der lizenzierten Videos und allgemeine Seitentexte</b> (Menüs, Beschreibungen). Bereiche mit personenbezogenen Daten – z. B. Ihr Name, Ihre E-Mail-Adresse, Notizen im Lernkalender, Nachweise und die Verwaltungsansichten – sind technisch von der Übersetzung ausgenommen; zusätzlich werden Texte, die eine E-Mail-Adresse enthalten, serverseitig nie übermittelt. Die Anfragen stellt unser Server, Ihre IP-Adresse wird dabei nicht an Anthropic übertragen. Übersetzungen werden ohne Personenbezug zwischengespeichert. Rechtsgrundlage, soweit überhaupt Personenbezug besteht: Art. 6 Abs. 1 lit. b und f DSGVO. ${ph('[Vertragsbedingungen/Datenverarbeitungsbedingungen mit Anthropic und dortige Speicherdauer prüfen und ergänzen]')}</p>
+      <p>Alle KI-Ergebnisse sind gekennzeichnet; Näheres in der <a href="/legal/ki-transparenz">KI-Transparenz</a>.</p>
+
+      <h3>4.8 Sprachausgabe über Ihren Browser</h3>
+      <p>Wo keine fertige KI-Tonspur vorliegt, kann die Sprachausgabe Ihres Browsers bzw. Betriebssystems genutzt werden. Je nach Browser und gewählter Stimme kann der vorzulesende Untertiteltext an den Sprachdienst des Herstellers (z. B. Google, Microsoft, Apple) übertragen werden. Das geschieht durch Ihren Browser, nicht durch uns; Kontodaten sind nicht enthalten. Wenn Sie das vermeiden möchten, nutzen Sie den Originalton oder nur Untertitel.</p>
+
+      <h3>4.9 Speicherung auf Ihrem Endgerät (Cookies, localStorage)</h3>
+      <p>Details siehe <a href="/legal/cookies">Cookie-Richtlinie</a>. Unbedingt erforderlich und daher ohne Einwilligung (§ 25 Abs. 2 Nr. 2 TDDDG) sind das Sitzungs-Cookie, die von Ihnen gewählte Website-Sprache und die Speicherung Ihrer Datenschutz-Auswahl. Weitere Komfort-Einstellungen speichern wir nur mit Ihrer Einwilligung (§ 25 Abs. 1 TDDDG, Art. 6 Abs. 1 lit. a DSGVO). Die Auswahl können Sie jederzeit über „Cookie-Einstellungen“ am Ende jeder Seite ändern; beim Widerruf werden die optionalen Daten sofort von Ihrem Gerät gelöscht.</p>
+      <p><b>Einwilligungsnachweis:</b> Zu jeder Auswahl speichern wir eine zufällige Kennung, die gewählten Kategorien, die Version dieser Erklärung, den Zeitpunkt und – wenn Sie angemeldet sind – Ihre Konto-Kennung (Art. 7 Abs. 1 DSGVO). Speicherdauer: 3 Jahre. Nach 12 Monaten fragen wir erneut.</p>
+
+      <h3>4.10 Sicherheits- und Aktivitätsprotokoll</h3>
+      <p>Sicherheitsrelevante Vorgänge (z. B. Registrierung, Anmeldung, Passwort- und E-Mail-Änderung, Datenexport, Ausstellung von Nachweisen) und alle Änderungen durch Administratoren protokollieren wir mit Konto-Kennung und Zeitpunkt, ohne IP-Adresse. Zweck: Schutz vor Missbrauch und Nachvollziehbarkeit (Art. 5 Abs. 2, Art. 32 DSGVO). Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO. Speicherdauer: 12 Monate; bei Kontolöschung wird die Verknüpfung zu Ihrer Person sofort entfernt.</p>
+
+      <h2>5. Empfänger</h2>
+      <p>Innerhalb unseres Unternehmens erhalten nur Personen mit Administratorrolle Zugriff auf Konto-, Zahlungs- und Anfragedaten. Personen mit der Rolle „Reviewer“ (medizinische Qualitätskontrolle) sehen nur Kurse und Übersetzungen, keine Nutzerdaten. Externe Empfänger:</p>
+      <div class="table-wrap"><table class="table"><thead><tr><th>Dienst</th><th>Zweck</th><th>Daten</th><th>Sitz / Drittland</th><th>Grundlage</th></tr></thead><tbody>
+        <tr><td>${ph('[Hosting-Anbieter]')}</td><td>Betrieb von Server und Datenbank</td><td>alle oben genannten Daten</td><td>${ph('[Sitz, Serverstandort]')}</td><td>Auftragsverarbeitung, Art. 28 DSGVO ${ph('[AVV abschließen]')}</td></tr>
+        <tr><td>Anthropic PBC</td><td>KI-Übersetzung (nur wenn eingerichtet)</td><td>Kurstranskripte, allgemeine Seitentexte (ohne personenbezogene Bereiche)</td><td>USA</td><td>${ph('[AVV/DPA und Übermittlungsgrundlage prüfen]')}</td></tr>
+        <tr><td>Resend, Inc.</td><td>Versand von Erinnerungs-E-Mails (nur wenn eingerichtet und von Ihnen eingeschaltet)</td><td>E-Mail-Adresse, Vorname, Kurstitel, Termin, Notiz</td><td>USA</td><td>Auftragsverarbeitung ${ph('[AVV/DPA und Übermittlungsgrundlage prüfen]')}</td></tr>
+        <tr><td>Stripe</td><td>Zahlungsabwicklung (nur wenn eingerichtet)</td><td>E-Mail-Adresse, Bestellung, Betrag, Zahlungsdaten (direkt bei Stripe)</td><td>Irland; Konzern u. a. USA</td><td>Art. 6 Abs. 1 lit. b DSGVO ${ph('[Rolle und Vertragsgrundlage prüfen]')}</td></tr>
+        <tr><td>Google</td><td>„Google Kalender“-Schaltfläche (nur bei Klick)</td><td>Kurstitel, Termin, Notiz</td><td>USA / Irland</td><td>Ihre Veranlassung; Google handelt eigenverantwortlich</td></tr>
+      </tbody></table></div>
+      <p>Eine Weitergabe an Behörden erfolgt nur, wenn wir gesetzlich dazu verpflichtet sind.</p>
+
       <h2>6. Übermittlung in Drittländer</h2>
-      <p>Soweit Dienstleister außerhalb des EWR eingesetzt werden, erfolgt die Übermittlung nur auf Grundlage eines Angemessenheitsbeschlusses (z. B. EU-US Data Privacy Framework) oder von Standardvertragsklauseln (Art. 46 DSGVO). ${ph('[konkret ergänzen]')}</p>
-      <h2>7. Speicherdauer und Löschkonzept</h2>
-      <ul><li>Kontodaten: bis zur Löschung des Kontos</li><li>Sitzungen: max. 30 Tage</li><li>Rechnungen: 10 Jahre (anonymisierte Zuordnung nach Kontolöschung)</li><li>Einwilligungsnachweise: ${ph('[z. B. 3 Jahre]')}</li><li>Audit-Protokolle der Administration: ${ph('[Frist festlegen]')}</li></ul>
+      <p>Anthropic, Resend und Unternehmen des Stripe-Konzerns haben ihren Sitz in den USA. Eine Übermittlung erfolgt nur, wenn ein Angemessenheitsbeschluss vorliegt – für Unternehmen, die nach dem EU-US Data Privacy Framework zertifiziert sind – oder auf Grundlage von EU-Standardvertragsklauseln (Art. 46 Abs. 2 lit. c DSGVO). ${ph('[Für jeden Dienst konkret angeben: DPF-Zertifizierung bzw. abgeschlossene Standardvertragsklauseln]')} Eine Kopie der Garantien erhalten Sie auf Anfrage.</p>
+      <p>Wenn Sie die Plattform aus einem Land außerhalb der EU nutzen, z. B. aus Lateinamerika, werden Ihre Daten an unsere Server in ${ph('[Serverstandort]')} übertragen und dort nach dieser Erklärung verarbeitet.</p>
+
+      <h2>7. Speicherdauer im Überblick</h2>
+      <div class="table-wrap"><table class="table"><thead><tr><th>Daten</th><th>Speicherdauer</th></tr></thead><tbody>
+        <tr><td>Konto, Lernfortschritt, Merkliste, Nachweise, Lernkalender</td><td>bis zur Kontolöschung (jederzeit selbst möglich)</td></tr>
+        <tr><td>Sitzungen</td><td>max. 30 Tage, bei Abmeldung sofort</td></tr>
+        <tr><td>IP-Adresse (Missbrauchsabwehr, nur im Arbeitsspeicher)</td><td>max. 1 Stunde</td></tr>
+        <tr><td>Kopien versendeter E-Mails</td><td>90 Tage, bei Kontolöschung sofort</td></tr>
+        <tr><td>Sicherheits- und Aktivitätsprotokoll</td><td>12 Monate</td></tr>
+        <tr><td>Einwilligungsnachweise</td><td>3 Jahre</td></tr>
+        <tr><td>Abgeschlossene Anfragen, Meldungen, Kündigungen</td><td>3 Jahre</td></tr>
+        <tr><td>Partneranfragen ohne Vertrag</td><td>2 Jahre</td></tr>
+        <tr><td>Rechnungen</td><td>gesetzliche Aufbewahrungsfrist ${ph('[8 bzw. 10 Jahre – prüfen]')}</td></tr>
+        <tr><td>Datensicherungen</td><td>${ph('[Aufbewahrung der Backups festlegen, z. B. 30 Tage]')}</td></tr>
+      </tbody></table></div>
+      <p>Die Fristen werden durch einen täglichen automatischen Löschlauf umgesetzt.</p>
+
       <h2>8. Ihre Rechte</h2>
-      <p>Sie haben das Recht auf Auskunft (Art. 15), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung (Art. 18), Datenübertragbarkeit (Art. 20) und Widerspruch (Art. 21 DSGVO) sowie das Recht, eine erteilte Einwilligung jederzeit zu widerrufen. Datenexport und Kontolöschung stehen Ihnen direkt in den <a href="/account/settings">Kontoeinstellungen</a> zur Verfügung. Sie können sich bei einer Aufsichtsbehörde beschweren, z. B. ${ph('[zuständige Landesdatenschutzbehörde]')}.</p>
+      <p>Sie haben das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18), Datenübertragbarkeit (Art. 20) und Widerspruch gegen Verarbeitungen auf Grundlage berechtigter Interessen (Art. 21). Eine Einwilligung können Sie jederzeit mit Wirkung für die Zukunft widerrufen (Art. 7 Abs. 3).</p>
+      <p>Direkt in den <a href="/account/settings">Kontoeinstellungen</a>: Profil und E-Mail-Adresse ändern, alle gespeicherten Daten als Datei exportieren, Cookie-Einstellungen ändern und das Konto löschen. Alle anderen Anliegen über das <a href="/contact?type=privacy">Kontaktformular</a> oder per E-Mail an ${O.email}.</p>
+      <p><b>Beschwerderecht:</b> Sie können sich bei einer Datenschutz-Aufsichtsbehörde beschweren (Art. 77 DSGVO), insbesondere in dem Mitgliedstaat Ihres Aufenthalts, Ihres Arbeitsplatzes oder des mutmaßlichen Verstoßes. Für uns zuständig ist: ${ph('[zuständige Aufsichtsbehörde mit Anschrift]')}.</p>
+
       <h2>9. Sicherheit</h2>
-      <p>Verschlüsselte Übertragung (TLS), gehashte Passwörter (scrypt), HttpOnly-Sitzungscookies, Zugriffsrechte nach dem Need-to-know-Prinzip und Protokollierung administrativer Vorgänge.</p>`;
+      <p>Verschlüsselte Übertragung (TLS/HTTPS mit HSTS), gehashte Passwörter (scrypt), HttpOnly- und SameSite-Sitzungscookies, Schutz gegen Cross-Site-Request-Forgery, Begrenzung von Anmeldeversuchen, rollenbasierte Zugriffsrechte, signierte und zeitlich begrenzte Medienlinks, eine strikte Content-Security-Policy sowie die Protokollierung administrativer Vorgänge.</p>
+
+      <h2>10. Hinweise für Nutzerinnen und Nutzer außerhalb der EU</h2>
+      <p>Unabhängig von Ihrem Wohnort gilt für unsere Verarbeitung die DSGVO. Zusätzlich können nationale Gesetze gelten, insbesondere:</p>
+      <ul>
+        <li><b>Brasilien (LGPD, Lei 13.709/2018):</b> Rechte nach Art. 18 LGPD (u. a. Bestätigung und Zugang, Berichtigung, Anonymisierung oder Löschung, Datenübertragbarkeit, Information über Empfänger, Widerruf der Einwilligung). Encarregado (Datenschutzbeauftragte/r nach Art. 41 LGPD): ${ph('[Name, Kontakt]')}. Aufsichtsbehörde: Autoridade Nacional de Proteção de Dados (ANPD).</li>
+        <li><b>Mexiko (LFPDPPP 2025):</b> ARCO-Rechte (Zugang, Berichtigung, Löschung, Widerspruch). ${ph('[Ggf. gesondertes „aviso de privacidad“ – rechtlich prüfen]')}</li>
+        <li><b>Kolumbien (Ley 1581 de 2012):</b> Recht auf Auskunft, Aktualisierung, Berichtigung und Löschung sowie auf Widerruf der Einwilligung; Aufsichtsbehörde: Superintendencia de Industria y Comercio (SIC).</li>
+      </ul>
+      <p>Anfragen nach diesen Gesetzen richten Sie bitte ebenfalls über das <a href="/contact?type=privacy">Kontaktformular</a> an uns. ${ph('[Übersetzungen dieser Erklärung ins Spanische und Portugiesische ergänzen]')}</p>
+
+      <h2>11. Änderungen</h2>
+      <p>Wir passen diese Erklärung an, wenn sich die Verarbeitung ändert. Bei einer neuen Fassung fragen wir Ihre Cookie-Auswahl erneut ab.</p>`;
+
 
     case 'agb': return html`
       <h1>Allgemeine Geschäftsbedingungen (AGB)</h1>
       <h2>§ 1 Geltungsbereich</h2>
-      <p>Diese AGB gelten für alle Verträge zwischen ${O.name} („Anbieter“) und Nutzerinnen und Nutzern („Kunden“) über die Plattform MedTranslate. Abweichende Bedingungen des Kunden gelten nicht.</p>
+      <p>Diese AGB gelten für alle Verträge zwischen ${O.name} („Anbieter“) und Nutzerinnen und Nutzern („Kunden“) über die Plattform MedEdVia. Abweichende Bedingungen des Kunden gelten nicht.</p>
       <h2>§ 2 Leistungen</h2>
       <p>Der Anbieter gewährt Zugang zu lizenzierten medizinischen Fortbildungsinhalten Dritter, einschließlich KI-generierter Untertitel und Audiospuren. Die fachlichen Inhalte stammen von den jeweiligen Originalanbietern. KI-Übersetzungen werden gekennzeichnet; die Originalfassung ist maßgeblich.</p>
       <h2>§ 3 Zielgruppe</h2><p>Das Angebot richtet sich an Angehörige der Gesundheitsberufe, Personen in Weiterbildung und Studierende. Es ersetzt keine ärztliche Beratung oder Behandlung.</p>
@@ -110,18 +184,19 @@ function content(page, op, version) {
 
     case 'cookies': return html`
       <h1>Cookie-Richtlinie</h1>
-      <p>Wir verwenden so wenig Speicherung auf Ihrem Endgerät wie möglich und keine Cookies von Drittanbietern.</p>
+      <p>Wir speichern so wenig wie möglich auf Ihrem Endgerät und setzen <b>keine Cookies von Drittanbietern</b>, keine Analyse- und keine Werbe-Technologien ein. Folgende Einträge werden verwendet:</p>
       <div class="table-wrap"><table class="table"><thead><tr><th>Name</th><th>Typ</th><th>Zweck</th><th>Kategorie</th><th>Dauer</th></tr></thead><tbody>
-        <tr><td class="mono">mt_session</td><td>Cookie (HttpOnly)</td><td>Anmeldung / Sitzung</td><td>Unbedingt erforderlich</td><td>30 Tage</td></tr>
-        <tr><td class="mono">mt_consent</td><td>localStorage</td><td>Speichert Ihre Datenschutz-Auswahl</td><td>Unbedingt erforderlich</td><td>bis zum Widerruf</td></tr>
-        <tr><td class="mono">mt_pref_*</td><td>localStorage</td><td>Player-Sprache, Untertitel-Stil, Fortsetzungsposition (ohne Konto), Währung</td><td>Präferenzen (Einwilligung)</td><td>bis zum Widerruf</td></tr>
+        <tr><td class="mono">mt_session</td><td>Cookie (HttpOnly, SameSite=Lax, bei HTTPS Secure)</td><td>Anmeldung / Sitzung (Zufallskennung)</td><td>Unbedingt erforderlich</td><td>30 Tage bzw. bis zur Abmeldung</td></tr>
+        <tr><td class="mono">mt_site_lang</td><td>localStorage</td><td>Die von Ihnen ausdrücklich gewählte Sprache der Website</td><td>Unbedingt erforderlich</td><td>bis Sie sie ändern oder den Browserspeicher löschen</td></tr>
+        <tr><td class="mono">mt_consent</td><td>localStorage</td><td>Speichert Ihre Datenschutz-Auswahl (Kategorien, zufällige Kennung, Version, Zeitpunkt)</td><td>Unbedingt erforderlich</td><td>12 Monate, danach neue Abfrage</td></tr>
+        <tr><td class="mono">mt_pref_*</td><td>localStorage</td><td>Komfort: Player-Sprache, Untertitel-Stil, Stimme, Fortsetzungsposition ohne Konto, Währung, Kataloganzeige, zwischengespeicherte Seitenübersetzungen</td><td>Präferenzen (nur mit Einwilligung)</td><td>bis zum Widerruf; beim Widerruf sofort gelöscht</td></tr>
       </tbody></table></div>
-      <p style="margin-top:16px">Analyse-Werkzeuge sind derzeit nicht im Einsatz. Ihre Auswahl können Sie jederzeit ändern: <button class="link-btn" data-action="cookie-settings">Cookie-Einstellungen öffnen</button>.</p>
-      <p>Rechtsgrundlage: § 25 TDDDG, Art. 6 Abs. 1 lit. a DSGVO.</p>`;
+      <p style="margin-top:16px">Ohne Einwilligung in „Präferenzen“ gelten Ihre Einstellungen nur für den aktuellen Besuch. Optionale Einträge sind nicht vorausgewählt; „Reject optional“ (optionale ablehnen) ist ebenso einfach und gleich gestaltet wie „Accept all“. Jede Auswahl wird mit Zeitpunkt und Version dokumentiert (siehe <a href="/legal/datenschutz">Datenschutzerklärung</a>, Abschnitt 4.9). Ihre Auswahl können Sie jederzeit ändern oder widerrufen: <button class="link-btn" data-action="cookie-settings">Cookie-Einstellungen öffnen</button> – der Link steht auch am Ende jeder Seite.</p>
+      <p>Rechtsgrundlage: § 25 Abs. 2 Nr. 2 TDDDG für unbedingt erforderliche Einträge; § 25 Abs. 1 TDDDG i. V. m. Art. 6 Abs. 1 lit. a DSGVO für Präferenzen.</p>`;
 
     case 'urheberrecht': return html`
       <h1>Urheberrechtliche Hinweise</h1>
-      <p>Alle auf MedTranslate veröffentlichten Fortbildungsinhalte sind urheberrechtlich geschützt (UrhG). Die Rechte an den Originalinhalten liegen bei den jeweiligen Anbietern bzw. Urhebern.</p>
+      <p>Alle auf MedEdVia veröffentlichten Fortbildungsinhalte sind urheberrechtlich geschützt (UrhG). Die Rechte an den Originalinhalten liegen bei den jeweiligen Anbietern bzw. Urhebern.</p>
       <h2>Lizenzierung</h2>
       <p>Wir veröffentlichen ausschließlich Inhalte, für die uns die erforderlichen Rechte eingeräumt wurden — insbesondere zur Nutzung des Originalvideos, zur KI-gestützten Übersetzung (Bearbeitung, § 23 UrhG), zur Erstellung von Untertiteln und KI-Audiospuren, zur kommerziellen Verwertung, zur öffentlichen Zugänglichmachung (§ 19a UrhG) in den lizenzierten Gebieten sowie zur technischen Speicherung und Verarbeitung. Jede Veröffentlichung wird gegen ein internes Lizenzregister geprüft; ohne vollständige Rechtefreigabe ist eine Veröffentlichung technisch gesperrt.</p>
       <h2>Übersetzungen</h2><p>Übersetzungen und KI-Audiospuren sind Bearbeitungen der Originalwerke und werden nur mit Zustimmung der Rechteinhaber erstellt.</p>
@@ -145,7 +220,7 @@ function content(page, op, version) {
 
     case 'haftungsausschluss': return html`
       <h1>Medizinischer Haftungsausschluss</h1>
-      <p>Die Inhalte auf MedTranslate dienen ausschließlich der Fort- und Weiterbildung von Fachpersonal im Gesundheitswesen. Sie stellen keine medizinische Beratung, Diagnose oder Therapieempfehlung für einzelne Patientinnen und Patienten dar.</p>
+      <p>Die Inhalte auf MedEdVia dienen ausschließlich der Fort- und Weiterbildung von Fachpersonal im Gesundheitswesen. Sie stellen keine medizinische Beratung, Diagnose oder Therapieempfehlung für einzelne Patientinnen und Patienten dar.</p>
       <ul><li>Medizinisches Wissen entwickelt sich ständig weiter. Prüfen Sie Angaben, insbesondere Dosierungen und Grenzwerte, anhand aktueller Leitlinien, Fachinformationen und lokaler Protokolle.</li>
         <li>Die fachliche Verantwortung für die Originalinhalte liegt bei den jeweiligen Anbietern und Referierenden.</li>
         <li>Übersetzungen werden KI-gestützt erstellt; maßgeblich ist die Originalfassung.</li>
@@ -154,7 +229,7 @@ function content(page, op, version) {
 
     case 'cme-akkreditierung': return html`
       <h1>Informationen zur CME-/CPD-Akkreditierung</h1>
-      <p>Fortbildungspunkte werden nicht von MedTranslate, sondern von den zuständigen Stellen vergeben. Wir zeigen für jeden Kurs den tatsächlichen Status an und erfinden keine Punkte oder Zertifizierungen.</p>
+      <p>Fortbildungspunkte werden nicht von MedEdVia, sondern von den zuständigen Stellen vergeben. Wir zeigen für jeden Kurs den tatsächlichen Status an und erfinden keine Punkte oder Zertifizierungen.</p>
       <h2>Übersetzung ist nicht gleich Akkreditierung</h2>
       <p>Eine Akkreditierung gilt für eine bestimmte Fortbildungsmaßnahme, häufig für eine bestimmte Sprache, ein bestimmtes Gebiet und einen bestimmten Zeitraum. Eine Übersetzung führt nicht automatisch zu einer Anerkennung in einem anderen Land oder durch eine andere Stelle.</p>
       <h2>Relevante Systeme (Auswahl)</h2>

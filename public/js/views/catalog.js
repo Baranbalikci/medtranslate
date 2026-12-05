@@ -100,7 +100,7 @@ export default {
       $('#cat-h1', root).textContent = s ? s.name : m.focus ? 'Emergency medicine courses' : 'Course catalogue';
       $('#cat-lead', root).textContent = s ? s.description : m.focus ? 'Time-critical education with AI subtitles and AI voice, in the language your team speaks. Browse by topic, language and level.' : 'Licensed medical education with AI subtitles and AI voice. Find the right course by specialty, language and level.';
       $$('.sr-chip', root).forEach((c) => { const on = (c.dataset.spec || '') === (slug || ''); c.classList.toggle('on', on); c.setAttribute('aria-selected', String(on)); });
-      document.title = `${s ? s.name : m.focus ? 'Emergency medicine courses' : 'Courses'} · MedTranslate`;
+      document.title = `${s ? s.name : m.focus ? 'Emergency medicine courses' : 'Courses'} · MedEdVia`;
     }
 
     async function load() {

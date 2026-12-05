@@ -30,7 +30,7 @@ function client() {
   return async (method, p, body) => {
     const res = await fetch(BASE + p, {
       method,
-      headers: { 'X-Requested-With': 'medtranslate', 'Content-Type': 'application/json', ...(cookie ? { Cookie: cookie } : {}) },
+      headers: { 'X-Requested-With': 'mededvia', 'Content-Type': 'application/json', ...(cookie ? { Cookie: cookie } : {}) },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
     const set = res.headers.getSetCookie?.() || [];
@@ -117,7 +117,7 @@ test('anonymous cancellation request does not cancel third-party contracts', asy
 
 test('admin: publication gate, QC-gated release and automatic suspension', async () => {
   const a = client();
-  assert.equal((await a('POST', '/api/auth/login', { email: 'admin@medtranslate.local', password: 'TestAdmin12345' })).status, 200);
+  assert.equal((await a('POST', '/api/auth/login', { email: 'admin@mededvia.local', password: 'TestAdmin12345' })).status, 200);
   const courses = (await a('GET', '/api/admin/courses')).data;
   const ped = courses.find((x) => x.slug === 'pediatric-fever-without-source');
   const blocked = await a('POST', `/api/admin/courses/${ped.id}/status`, { status: 'published' });
@@ -154,7 +154,7 @@ test('admin: publication gate, QC-gated release and automatic suspension', async
 
 test('accredited status requires evidence before it can be published', async () => {
   const a = client();
-  await a('POST', '/api/auth/login', { email: 'admin@medtranslate.local', password: 'TestAdmin12345' });
+  await a('POST', '/api/auth/login', { email: 'admin@mededvia.local', password: 'TestAdmin12345' });
   const ecg = (await a('GET', '/api/admin/courses')).data.find((x) => x.slug === 'acs-early-ecg-recognition');
   await a('PUT', `/api/admin/courses/${ecg.id}/accreditation`, { status: 'accredited', credit_amount: 2 });
   const d = (await a('GET', `/api/admin/courses/${ecg.id}`)).data;
@@ -218,7 +218,7 @@ test('launch languages: Spanish & Portuguese focus + established set; everything
   assert.equal((await pub('GET', '/api/courses/stroke-first-60-minutes/cues?lang=am')).status, 404, 'hidden language: no subtitles');
   assert.equal((await pub('POST', '/api/courses/stroke-first-60-minutes/live-translate', { language: 'qu' })).status, 400);
   const a = client();
-  await a('POST', '/api/auth/login', { email: 'admin@medtranslate.local', password: 'TestAdmin12345' });
+  await a('POST', '/api/auth/login', { email: 'admin@mededvia.local', password: 'TestAdmin12345' });
   assert.equal((await a('PUT', '/api/admin/launch-languages', { all: true })).status, 200);
   assert.equal((await pub('GET', '/api/meta')).data.languages.length, 54, 'widened: all languages');
   await a('PUT', '/api/admin/launch-languages', { languages: ['es', 'pt', 'fr', 'de'] });
@@ -239,7 +239,7 @@ test('learning calendar: plan, move, complete, export, and stay private', async 
   const id = made.data.id;
   assert.equal((await a('PATCH', `/api/plan/${id}`, { startAt: '2030-01-06T07:30' })).data.startAt, '2030-01-06T07:30');
   assert.equal((await a('PATCH', `/api/plan/${id}`, { done: true })).data.done, true);
-  const ics = await fetch(`${BASE}/api/plan/export.ics`, { headers: { Cookie: (await (async () => { const r = await fetch(`${BASE}/api/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'medtranslate' }, body: JSON.stringify({ email: 'pia@example.org', password: 'Password12345' }) }); return r.headers.getSetCookie()[0].split(';')[0]; })()) } });
+  const ics = await fetch(`${BASE}/api/plan/export.ics`, { headers: { Cookie: (await (async () => { const r = await fetch(`${BASE}/api/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'mededvia' }, body: JSON.stringify({ email: 'pia@example.org', password: 'Password12345' }) }); return r.headers.getSetCookie()[0].split(';')[0]; })()) } });
   assert.match(ics.headers.get('content-type'), /text\/calendar/);
   assert.equal((await ics.text()).includes('BEGIN:VEVENT'), false, 'completed sessions are not exported');
   // another user cannot see or change it
@@ -274,7 +274,7 @@ test('launch focus: only emergency medicine is public; admin can widen the catal
   assert.ok(sitemap.includes('stroke-first-60-minutes') && !sitemap.includes('dermoscopy'));
 
   const a = client();
-  await a('POST', '/api/auth/login', { email: 'admin@medtranslate.local', password: 'TestAdmin12345' });
+  await a('POST', '/api/auth/login', { email: 'admin@mededvia.local', password: 'TestAdmin12345' });
   assert.ok((await a('GET', '/api/admin/courses')).data.some((c) => c.slug === 'dermoscopy-pigmented-lesions'), 'staff still see every course');
   assert.equal((await a('PUT', '/api/admin/focus', { specialty: 'no-such' })).status, 400);
   assert.equal((await a('PUT', '/api/admin/focus', { specialty: '' })).status, 200);
@@ -325,4 +325,65 @@ test('translation safety net flags changed numbers (any digit script)', async ()
   assert.deepEqual(numberMismatches(['Within 10 minutes, 2 leads'], ['خلال ١٠ دقائق، ٢ توصيلات']), []);
   assert.deepEqual(numberMismatches(['Dose 0.5 mg'], ['Dosis 0,5 mg']), [], 'decimal comma is equivalent');
   assert.ok(/MEANING, not words/.test(SYSTEM_PROMPT));
+});
+
+test('privacy: complete export, e-mail change, consent record, thorough deletion', async () => {
+  process.env.DATA_DIR = dataDir;
+  const { get, all } = await import('../server/db.js');
+  const u = client();
+  await u('POST', '/api/auth/register', { email: 'privacy@example.test', password: 'Password12345', firstName: 'Lia', lastName: 'Privat', country: 'BR', acceptTerms: true, confirmProfessional: true });
+  const me = get("SELECT id FROM users WHERE email = 'privacy@example.test'");
+  await u('POST', '/api/plan', { slug: 'sepsis-hour-one', startAt: '2030-01-10T09:00', note: 'private note' });
+  await u('PUT', '/api/plan/prefs', { enabled: true, offsets: [60], tz: 'America/Sao_Paulo' });
+  const consent = (await u('POST', '/api/consent', { preferences: true, analytics: true })).data;
+  assert.equal(consent.categories.analytics, false, 'no analytics exists, so it can never be recorded as granted');
+
+  const exp = await u('GET', '/api/account/export');
+  assert.equal(exp.status, 200);
+  const d = exp.data;
+  assert.equal(d.profile.email, 'privacy@example.test');
+  assert.ok(!JSON.stringify(d).includes('scrypt$'), 'no password hash in the export');
+  assert.ok(d.sessions.length >= 1 && !('token_hash' in d.sessions[0]), 'sessions listed without tokens');
+  assert.equal(d.learningPlan[0].note, 'private note');
+  assert.equal(d.reminderSettings.tz, 'America/Sao_Paulo');
+  assert.ok(d.consents.some((c) => c.categories.preferences === true));
+  assert.ok(d.activityLog.some((a) => a.action === 'user.registered'));
+
+  // Art. 16: e-mail change needs the password and a free address.
+  assert.equal((await u('POST', '/api/account/email', { email: 'new@example.test', password: 'wrong' })).status, 400);
+  assert.equal((await u('POST', '/api/account/email', { email: 'admin@mededvia.local', password: 'Password12345' })).status, 400);
+  assert.equal((await u('POST', '/api/account/email', { email: 'new-privacy@example.test', password: 'Password12345' })).data.user.email, 'new-privacy@example.test');
+  assert.equal((await client()('POST', '/api/auth/login', { email: 'new-privacy@example.test', password: 'Password12345' })).status, 200);
+
+  // Art. 17: deletion removes e-mail copies and unlinks the activity log.
+  const { run } = await import('../server/db.js');
+  run("INSERT INTO outbox (user_id, to_email, subject, body_text, status) VALUES (?, 'new-privacy@example.test', 's', 'b', 'not_configured')", me.id);
+  assert.equal((await u('DELETE', '/api/account', { password: 'Password12345' })).status, 200);
+  assert.equal(get('SELECT COUNT(*) AS n FROM outbox WHERE user_id = ? OR to_email = ?', me.id, 'new-privacy@example.test').n, 0);
+  assert.equal(get('SELECT COUNT(*) AS n FROM audit_log WHERE user_id = ?', me.id).n, 0);
+  assert.equal(get('SELECT COUNT(*) AS n FROM plan_items WHERE user_id = ?', me.id).n, 0);
+  assert.equal(all('SELECT * FROM consent_log WHERE user_id = ?', me.id).length, 0, 'consent proof is kept, but no longer linked to the account');
+});
+
+test('privacy: retention job deletes expired records and keeps open requests', async () => {
+  process.env.DATA_DIR = dataDir;
+  const { run, get } = await import('../server/db.js');
+  const { applyRetention } = await import('../server/services/retention.js');
+  run("INSERT INTO outbox (to_email, subject, body_text, status, created_at) VALUES ('old@example.test', 's', 'b', 'sent', datetime('now','-200 days'))");
+  run("INSERT INTO audit_log (action, created_at) VALUES ('old.entry', datetime('now','-400 days'))");
+  run("INSERT INTO consent_log (consent_id, categories, policy_version, created_at) VALUES ('old-consent-1', '{}', 'v', datetime('now','-1200 days'))");
+  run("INSERT INTO complaints (type, name, email, description, status, updated_at) VALUES ('general', 'Old', 'old@example.test', 'x', 'resolved', datetime('now','-1200 days'))");
+  run("INSERT INTO complaints (type, name, email, description, status, created_at, updated_at) VALUES ('privacy', 'Open', 'open@example.test', 'x', 'open', datetime('now','-1200 days'), datetime('now','-1200 days'))");
+  run("INSERT INTO partner_inquiries (organisation, contact_name, email, status, created_at) VALUES ('Old Org', 'X', 'p@example.test', 'declined', datetime('now','-800 days'))");
+  run("INSERT INTO partner_inquiries (organisation, contact_name, email, status, created_at) VALUES ('Signed Org', 'Y', 's@example.test', 'signed', datetime('now','-800 days'))");
+  const r = applyRetention();
+  assert.ok(r.outbox >= 1 && r.audit >= 1 && r.consent >= 1 && r.requests >= 1 && r.partners >= 1);
+  assert.equal(get("SELECT COUNT(*) AS n FROM complaints WHERE email = 'open@example.test'").n, 1, 'open requests are kept until processed');
+  assert.equal(get("SELECT COUNT(*) AS n FROM partner_inquiries WHERE organisation = 'Signed Org'").n, 1, 'business relationships are kept');
+});
+
+test('privacy: strings with e-mail addresses are never sent for AI website translation', async () => {
+  const r = await client()('POST', '/api/i18n/translate', { language: 'es', strings: ['Contact: someone@example.test'] });
+  assert.equal(r.status, 200, 'no provider call needed — the string is returned unchanged');
+  assert.deepEqual(r.data.translations, ['Contact: someone@example.test']);
 });

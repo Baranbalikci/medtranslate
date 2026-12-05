@@ -3,7 +3,7 @@ export class ApiError extends Error {
 }
 
 export async function api(path, { method = 'GET', body, raw = false, headers = {} } = {}) {
-  const opts = { method, credentials: 'same-origin', headers: { 'X-Requested-With': 'medtranslate', ...headers } };
+  const opts = { method, credentials: 'same-origin', headers: { 'X-Requested-With': 'mededvia', ...headers } };
   if (body !== undefined) {
     if (body instanceof Blob || body instanceof ArrayBuffer) opts.body = body;
     else { opts.body = JSON.stringify(body); opts.headers['Content-Type'] = 'application/json'; }

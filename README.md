@@ -1,4 +1,4 @@
-# MedTranslate
+# MedEdVia
 
 An AI-powered medical education (CME/CPD) platform that makes licensed video courses accessible worldwide through multilingual subtitles, AI-generated voice tracks and compliance-gated publishing.
 
@@ -16,7 +16,7 @@ npm run reset-db              # wipe local DB → demo data is re-seeded on next
 npm run media                 # regenerate demo videos/posters (needs ffmpeg)
 ```
 
-On first start the database is seeded and an admin account is printed to the console (`admin@medtranslate.local`). See `.env.example` for all settings.
+On first start the database is seeded and an admin account is printed to the console (`admin@mededvia.local`). See `.env.example` for all settings.
 
 ## What's included
 

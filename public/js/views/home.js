@@ -18,7 +18,7 @@ export const specIcon = (name) => icon(name || 'stethoscope', 20);
 
 export default {
   title: '',
-  description: 'Emergency medicine education in Spanish, Portuguese and beyond: licensed courses with AI subtitles and AI voice, for teams who cannot wait for a translation.',
+  description: 'MedEdVia — Medical Education Without Borders. Emergency medicine education in Spanish, Portuguese and beyond: licensed courses with AI subtitles and AI voice, for teams who cannot wait for a translation.',
   async render() {
     const m = state.meta;
     const focus = m.focus;
@@ -132,7 +132,7 @@ export default {
         <div class="section-head">
           <span class="eyebrow reveal">The platform</span>
           <h2 data-fx="words">${focus ? 'Great emergency teaching already exists. Language shouldn\'t lock it away.' : 'Great medical education already exists. Language shouldn\'t lock it away.'}</h2>
-          <p class="reveal" data-fx="blur">MedTranslate licenses existing CME/CPD video courses and makes them accessible in many languages — the medical content stays exactly as the original faculty presented it. Only the language changes.</p>
+          <p class="reveal" data-fx="blur">MedEdVia licenses existing CME/CPD video courses and makes them accessible in many languages — the medical content stays exactly as the original faculty presented it. Only the language changes.</p>
         </div>
         <div class="grid-3" data-stagger>
           ${[
@@ -283,7 +283,7 @@ export default {
           <div>
             <span class="eyebrow">For CME providers & partners</span>
             <h2 style="margin-top:8px">Take your courses international — without re-recording.</h2>
-            <p>License your existing video catalogue to MedTranslate. We translate, subtitle and dub with medical QC, and distribute worldwide under transparent revenue sharing. You keep your rights and your accreditation relationships.</p>
+            <p>License your existing video catalogue to MedEdVia. We translate, subtitle and dub with medical QC, and distribute worldwide under transparent revenue sharing. You keep your rights and your accreditation relationships.</p>
           </div>
           <div class="actions"><a href="/partners" class="btn btn-accent btn-lg magnetic">Partner With Us</a><a href="/partners#how" class="btn btn-glass btn-lg">How it works</a></div>
         </div>

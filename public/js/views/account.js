@@ -28,7 +28,7 @@ export default function accountView() {
       const u = d.user;
       return html`
       <section class="page-head" style="padding-bottom:24px"><div class="container"><span class="eyebrow">My account</span>
-        <h1 style="font-size:2rem">Hello, ${u.firstName}</h1>
+        <h1 style="font-size:2rem">Hello, <span data-private>${u.firstName}</span></h1>
         ${ctx.query.checkout === 'success' ? html`<div class="notice ok" style="margin-top:12px">${icon('check', 18)}<span>Thank you — your payment was received.</span></div>` : ''}
       </div></section>
       <div class="container dash">
@@ -90,24 +90,31 @@ export default function accountView() {
             <div class="form-grid">
               <label class="field"><span>First name</span><input name="firstName" value="${u.firstName}" required maxlength="80"></label>
               <label class="field"><span>Last name</span><input name="lastName" value="${u.lastName}" required maxlength="80"></label>
-              <label class="field"><span>E-mail</span><input value="${u.email}" disabled></label>
+              <label class="field"><span>E-mail <small>(change below)</small></span><input value="${u.email}" disabled></label>
               <label class="field"><span>Country <small>(licensing & VAT)</small></span><select name="country"><option value="">—</option>${m.countries.map((c) => html`<option value="${c.code}" ${u.country === c.code ? 'selected' : ''}>${c.name}</option>`)}</select></label>
               <label class="field"><span>Preferred language</span><select name="preferredLanguage">${m.languages.map((l) => html`<option value="${l.code}" ${u.preferredLanguage === l.code ? 'selected' : ''}>${l.native}</option>`)}</select></label>
               <label class="field"><span>Profession</span><select name="profession"><option value="">—</option>${m.professions.map((p) => html`<option ${u.profession === p ? 'selected' : ''}>${p}</option>`)}</select></label>
               ${m.focus ? '' : html`<label class="field"><span>Specialty</span><select name="specialty"><option value="">—</option>${m.specialties.map((s) => html`<option ${u.specialty === s.name ? 'selected' : ''}>${s.name}</option>`)}</select></label>`}
             </div><button class="btn btn-primary" type="submit">Save profile</button></form>
+          <form class="panel" id="email" novalidate><div class="panel-head"><h2>E-mail address</h2></div>
+            <div class="form-grid">
+              <label class="field"><span>New e-mail address</span><input type="email" name="email" required maxlength="254" autocomplete="email"></label>
+              <label class="field"><span>Confirm with your password</span><input type="password" name="password" required autocomplete="current-password"></label>
+            </div><button class="btn btn-ghost" type="submit">Change e-mail</button></form>
           <form class="panel" id="password" novalidate><div class="panel-head"><h2>Password</h2></div>
             <div class="form-grid">
               <label class="field"><span>Current password</span><input type="password" name="currentPassword" required autocomplete="current-password"></label>
               <label class="field"><span>New password</span><input type="password" name="newPassword" required minlength="10" autocomplete="new-password"></label>
             </div><button class="btn btn-ghost" type="submit">Change password</button></form>
           <div class="panel"><div class="panel-head"><h2>Privacy & your data</h2></div>
-            <p class="small muted">Under the GDPR you have the right to access, rectify, export and delete your personal data (Art. 15–20 GDPR) and to withdraw consent at any time.</p>
+            <p class="small muted">You have the right to access, rectify, erase, restrict and port your personal data and to object to processing (Art. 15–21 GDPR), and to withdraw consent at any time. Profile and e-mail can be changed above; the export contains all data stored about your account.</p>
             <div class="row">${STATIC ? '' : html`<a class="btn btn-ghost" href="/api/account/export" download>${icon('download', 16)} Export my data (JSON)</a>`}
-              <button class="btn btn-ghost" data-action="cookie-settings">${icon('shield', 16)} Cookie settings</button></div>
+              <button class="btn btn-ghost" data-action="cookie-settings">${icon('shield', 16)} Cookie settings</button>
+              <a class="btn btn-ghost" href="/contact?type=privacy">${icon('mail', 16)} Privacy request</a>
+              <a class="btn btn-ghost" href="/legal/datenschutz">${icon('file', 16)} Privacy policy</a></div>
             <hr class="sep">
             <form id="delete" novalidate><h3 style="color:var(--err)">Delete account</h3>
-              <p class="small muted">This permanently deletes your profile, learning progress, saved courses and certificates and cancels an active subscription. Invoices are kept in anonymised form where the law requires it.</p>
+              <p class="small muted">This permanently deletes your profile, learning progress, saved courses, certificates, learning plan, reminder settings and e-mail copies, and cancels an active subscription. Invoices are kept for the statutory retention period without a link to your account; requests you sent us are kept until their retention period ends.</p>
               <label class="field" style="max-width:340px"><span>Confirm with your password</span><input type="password" name="password" required autocomplete="current-password"></label>
               <button class="btn btn-danger" type="submit">Delete my account</button></form>
           </div>`;
@@ -117,6 +124,7 @@ export default function accountView() {
     mount(root, ctx) {
       const on = (sel, fn) => { const f = root.querySelector(sel); if (f) f.addEventListener('submit', async (e) => { e.preventDefault(); const b = f.querySelector('[type=submit]'); formError(f, ''); setBusy(b, true); try { await fn(f); } catch (err) { formError(f, err.message); } finally { setBusy(b, false); } }); };
       on('#profile', async (f) => { const r = await patch('/api/account/profile', formData(f)); state.user = r.user; emit(); toast('Profile saved.', 'success'); });
+      on('#email', async (f) => { const r = await post('/api/account/email', formData(f)); state.user = r.user; emit(); f.reset(); toast('E-mail address changed.', 'success'); ctx.navigate('/account/settings', { replace: true }); });
       on('#password', async (f) => { await post('/api/account/password', formData(f)); f.reset(); toast('Password changed.', 'success'); });
       on('#delete', async (f) => {
         if (!(await ask('Delete your account permanently? This cannot be undone.', { confirmLabel: 'Delete account', danger: true }))) return;

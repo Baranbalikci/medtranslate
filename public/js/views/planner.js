@@ -93,10 +93,10 @@ export default function plannerView() {
           <div class="panel-head"><h3>${d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</h3></div>
           ${list.length ? list.map((i) => html`<div class="pl-item ${i.done ? 'done' : ''}">
             <a class="pi-thumb" href="/courses/${i.course.slug}"><img src="${i.course.poster}" alt="" loading="lazy"></a>
-            <div class="pi-main"><div class="pi-time">${timeOf(i.startAt)} · ${i.minutes} min</div><a class="pi-title" href="/courses/${i.course.slug}">${i.course.title}</a>${i.note ? html`<div class="xs muted">${i.note}</div>` : ''}
+            <div class="pi-main"><div class="pi-time">${timeOf(i.startAt)} · ${i.minutes} min</div><a class="pi-title" href="/courses/${i.course.slug}">${i.course.title}</a>${i.note ? html`<div class="xs muted" data-private>${i.note}</div>` : ''}
               <div class="pi-actions">
                 <button class="chip-btn" data-done="${i.id}" aria-pressed="${i.done}">${icon('check', 13)} ${i.done ? 'Done' : 'Mark done'}</button>
-                <a class="chip-btn" target="_blank" rel="noopener" href="${googleCalendarUrl(i)}">${icon('calendar', 13)} Google</a>
+                <a class="chip-btn" target="_blank" rel="noopener noreferrer" href="${googleCalendarUrl(i)}" title="Opens Google Calendar: the course title, time and your note are transmitted to Google (USA).">${icon('calendar', 13)} Google</a>
                 <label class="chip-btn">${icon('clock', 13)} Move<input type="datetime-local" value="${i.startAt}" data-move="${i.id}"></label>
                 <button class="chip-btn danger" data-remove="${i.id}" aria-label="Remove">${icon('trash', 13)}</button>
               </div></div></div>`)
@@ -131,7 +131,7 @@ export default function plannerView() {
         const p = prefs;
         box.innerHTML = String(html`<div class="panel-head"><h3>${icon('bell', 16)} E-mail reminders</h3>
           <label class="switch"><input type="checkbox" id="mail-on" ${p.enabled ? 'checked' : ''} aria-label="Send reminder e-mails"><span></span></label></div>
-          <p class="small muted" style="margin:0 0 10px">We e-mail <b>${p.email}</b> before each planned session: “Tomorrow: … at 09:00 — don’t forget.”</p>
+          <p class="small muted" style="margin:0 0 10px">We e-mail <b data-private>${p.email}</b> before each planned session: “Tomorrow: … at 09:00 — don’t forget.”</p>
           <div class="mail-offsets ${p.enabled ? '' : 'off'}">${p.offsetChoices.map((o) => html`<label class="mo ${p.offsets.includes(o) ? 'on' : ''}"><input type="checkbox" value="${o}" ${p.offsets.includes(o) ? 'checked' : ''}> ${OFF[o]}</label>`)}</div>
           <p class="xs muted" style="margin:10px 0">Time zone: <b>${p.tz}</b> · <button type="button" class="link-btn xs" data-tzset>use this device’s (${deviceTz()})</button></p>
           <div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="btn btn-ghost btn-sm" id="mail-test">${icon('mail', 15)} Send test e-mail</button></div>

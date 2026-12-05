@@ -14,11 +14,16 @@ import { registerPlanRoutes } from './routes/plan.js';
 import { verifyMediaSignature, resolveMedia, streamFile } from './services/media.js';
 import { all } from './db.js';
 import { processReminders } from './services/reminders.js';
+import { applyRetention } from './services/retention.js';
 import { loadPublishedCourses, launchFocus } from './catalog.js';
 
 seedIfEmpty();
 purgeExpiredSessions();
 setInterval(purgeExpiredSessions, 3600_000).unref();
+// Deletion concept: remove personal data whose retention period has ended (daily).
+const retain = () => { try { applyRetention(); } catch (e) { console.error('retention:', e.message); } };
+retain();
+setInterval(retain, 24 * 3600_000).unref();
 // Planner e-mail reminders: checked every minute (never overlapping runs).
 let reminding = false;
 setInterval(async () => { if (reminding) return; reminding = true; try { await processReminders(); } catch (e) { console.error('reminders:', e.message); } finally { reminding = false; } }, 60_000).unref();
@@ -99,7 +104,7 @@ const server = http.createServer(async (req, res) => {
       if (m.methodNotAllowed) throw new HttpError(405, 'Method not allowed.');
       // CSRF defence: state-changing requests must come from our own frontend (custom header + same origin).
       if (req.method !== 'GET' && !m.route.opts.skipCsrf) {
-        if (req.headers['x-requested-with'] !== 'medtranslate') throw new HttpError(403, 'Missing request header.');
+        if (req.headers['x-requested-with'] !== 'mededvia') throw new HttpError(403, 'Missing request header.');
         const origin = req.headers.origin;
         if (origin && new URL(origin).host !== req.headers.host) throw new HttpError(403, 'Cross-origin request rejected.');
       }
@@ -143,7 +148,10 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(config.port, config.host, () => {
-  console.log(`MedTranslate running on ${config.publicUrl}  (env: ${config.env})`);
+  console.log(`MedEdVia running on ${config.publicUrl}  (env: ${config.env})`);
+  if (config.env === 'production' && !config.publicUrl.startsWith('https://')) {
+    console.warn('WARNING: PUBLIC_URL is not https://. Personal data must only be transmitted over TLS (Art. 32 GDPR); session cookies are not marked Secure.');
+  }
 });
 
 export default server;

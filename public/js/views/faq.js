@@ -17,7 +17,7 @@ export const faqList = (items) => html`<div class="faq">${items.map(([q, a]) => 
 
 export default {
   title: 'FAQ',
-  description: 'Answers about AI translation, CME/CPD accreditation, subscriptions and privacy at MedTranslate.',
+  description: 'Answers about AI translation, CME/CPD accreditation, subscriptions and privacy at MedEdVia.',
   render: () => html`
     <section class="page-head"><div class="container narrow"><span class="eyebrow">Help centre</span><h1>Frequently asked questions</h1>
       <p class="lead">Everything about translations, accreditation, subscriptions and data protection.</p></div></section>

@@ -11,7 +11,7 @@ export default {
       <div class="row between no-print" style="margin-bottom:20px"><a href="/account/certificates">${icon('arrow', 14)} Back to certificates</a><button class="btn btn-ghost btn-sm print-btn" onclick="window.print()">${icon('download', 15)} Print / save as PDF</button></div>
       <div class="certificate">
         <span class="eyebrow">${cme ? 'CME/CPD certificate' : 'Record of completion'}</span>
-        <h1 style="margin-top:12px">${c.holder}</h1>
+        <h1 style="margin-top:12px" data-private>${c.holder}</h1>
         <p class="lead">has completed the online course</p>
         <h2 class="h3" style="font-size:1.6rem">${c.course}</h2>
         <dl class="kv" style="max-width:520px;margin-top:28px">
@@ -26,7 +26,7 @@ export default {
           ? 'Credits are awarded under the accreditation stated above. Recognition in other jurisdictions depends on the rules of the respective body.'
           : 'This record confirms completion only. It is not a CME/CPD certificate and does not award credits.'}
           ${c.language ? ' The course may have been viewed with AI-generated subtitles or audio.' : ''}</p>
-        <p class="xs muted">Issued by MedTranslate · Verify at ${location.origin}/certificates/${c.id}</p>
+        <p class="xs muted">Issued by MedEdVia · Verify at ${location.origin}/certificates/${c.id}</p>
       </div></div></section>`;
   },
 };

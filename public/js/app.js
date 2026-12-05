@@ -70,7 +70,7 @@ async function render({ keepScroll = false } = {}) {
     const out = await view.render(ctx);
     if (token !== navToken) return;
     const title = typeof view.title === 'function' ? view.title(ctx) : view.title;
-    document.title = title ? `${title} · MedTranslate` : 'MedTranslate — Emergency Medicine Without Language Barriers';
+    document.title = title ? `${title} · MedEdVia` : 'MedEdVia — Medical Education Without Borders';
     const desc = view.description ? (typeof view.description === 'function' ? view.description(ctx) : view.description) : null;
     $('meta[name="description"]').setAttribute('content', desc || 'Emergency medicine education (CME/CPD) in every language, with AI subtitles and multilingual audio.');
     const swap = () => {
@@ -109,10 +109,10 @@ const navItems = () => [
 ];
 
 function logo() {
-  return html`<a href="/" class="logo" aria-label="MedTranslate home">
+  return html`<a href="/" class="logo" aria-label="MedEdVia home">
     <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0EA5E9"/><stop offset="1" stop-color="#22D3EE"/></linearGradient></defs>
     <rect width="32" height="32" rx="9" fill="#0A1A33"/><path d="M9 21V11l7 6 7-6v10" fill="none" stroke="url(#lg)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="25" cy="8" r="2.4" fill="#22D3EE"/></svg>
-    <span>Med<b>Translate</b></span></a>`;
+    <span>MedEd<b>Via</b></span></a>`;
 }
 
 function renderHeader() {
@@ -128,7 +128,7 @@ function renderHeader() {
         <button type="button" class="lang-switch" data-action="site-lang" aria-label="Website language">${icon('globe', 17)}<span class="code">${state.meta?.languages.find((l) => l.code === (storedSiteLanguage() || 'en'))?.native || 'English'}</span></button>
         ${u ? html`
           ${u.role !== 'user' ? html`<a href="/admin" class="btn btn-ghost btn-sm hide-sm">${icon('shield', 16)} Admin</a>` : ''}
-          <a href="/account" class="avatar-btn" aria-label="My account"><span class="avatar">${(u.firstName[0] || '') + (u.lastName[0] || '')}</span></a>`
+          <a href="/account" class="avatar-btn" aria-label="My account"><span class="avatar" data-private>${(u.firstName[0] || '') + (u.lastName[0] || '')}</span></a>`
         : html`<a href="/login" class="btn btn-ghost btn-sm hide-sm">Sign in</a><a href="/register" class="btn btn-primary btn-sm hide-xs">Get started</a>`}
       </div>
     </div>
@@ -193,6 +193,7 @@ function renderFooter() {
       <div class="footer-grid">
         <div class="footer-brand">
           ${logo()}
+          <p class="footer-slogan">Medical Education Without Borders.</p>
           <p>${state.meta?.focus ? 'Licensed emergency medicine education, made accessible across languages through AI-generated subtitles and audio — with transparent labelling and medical quality control.' : 'Licensed medical education, made accessible across languages through AI-generated subtitles and audio — with transparent labelling and medical quality control.'}</p>
           <p class="footer-note">${icon('info', 14)} Demo build: all courses, providers and translations are sample data.</p>
         </div>
@@ -210,7 +211,7 @@ function renderFooter() {
     </div>`);
 }
 
-// ── cookie consent (TTDSG § 25 / GDPR) ──────────────────────────────────────
+// ── consent for optional device storage (§ 25 TDDDG / Art. 6 (1) a, Art. 7 GDPR) ──────────────────────────────────────
 function showConsent(force = false) {
   if (!force && state.consent) return;
   $('#consent')?.remove();
@@ -221,14 +222,13 @@ function showConsent(force = false) {
   el.setAttribute('aria-label', 'Privacy settings');
   el.innerHTML = String(html`<div class="consent-card">
     <div class="consent-head">${icon('shield', 20)}<h2>Your privacy choices</h2></div>
-    <p>We use strictly necessary storage for sign-in, security and remembering this choice. With your consent we also remember player preferences (language, subtitle size, resume position when signed out). We do not use advertising or third-party tracking. <a href="/legal/cookies">Cookie policy</a> · <a href="/legal/datenschutz">Privacy policy</a></p>
+    <p>We only use storage that is strictly necessary: the sign-in cookie, the website language you choose and this choice itself. With your consent we also remember player preferences on this device (subtitle style, voice, resume position when signed out, cached page translations). We use no analytics, advertising or third-party tracking. You can change your choice at any time via “Cookie settings” at the bottom of every page. <a href="/legal/cookies">Cookie policy</a> · <a href="/legal/datenschutz">Privacy policy</a></p>
     <details class="consent-details"${force ? ' open' : ''}><summary>Customise</summary>
-      <label class="check"><input type="checkbox" checked disabled> <span><b>Strictly necessary</b> — session, security, consent record. Always on.</span></label>
-      <label class="check"><input type="checkbox" name="preferences" ${c.preferences ? 'checked' : ''}> <span><b>Preferences</b> — player language, subtitle style, resume position.</span></label>
-      <label class="check"><input type="checkbox" name="analytics" ${c.analytics ? 'checked' : ''}> <span><b>Analytics</b> — currently not used. If enabled in the future, only privacy-friendly, self-hosted statistics.</span></label>
+      <label class="check"><input type="checkbox" checked disabled> <span><b>Strictly necessary</b> — sign-in session, chosen website language, this privacy choice. Always on.</span></label>
+      <label class="check"><input type="checkbox" name="preferences" ${c.preferences ? 'checked' : ''}> <span><b>Preferences</b> (optional) — player language, subtitle style, voice, resume position, cached page translations.</span></label>
     </details>
     <div class="consent-actions">
-      <button class="btn btn-ghost" data-c="necessary">Necessary only</button>
+      <button class="btn btn-primary" data-c="necessary">Reject optional</button>
       <button class="btn btn-ghost" data-c="save">Save selection</button>
       <button class="btn btn-primary" data-c="all">Accept all</button>
     </div></div>`);
@@ -236,8 +236,8 @@ function showConsent(force = false) {
   el.addEventListener('click', async (e) => {
     const b = e.target.closest('[data-c]'); if (!b) return;
     const choice = b.dataset.c;
-    const sel = { preferences: el.querySelector('[name=preferences]').checked, analytics: el.querySelector('[name=analytics]').checked };
-    const v = choice === 'all' ? { preferences: true, analytics: true } : choice === 'necessary' ? { preferences: false, analytics: false } : sel;
+    const sel = { preferences: el.querySelector('[name=preferences]').checked };
+    const v = choice === 'all' ? { preferences: true } : choice === 'necessary' ? { preferences: false } : sel;
     try { await saveConsent(v); el.remove(); toast('Privacy settings saved.', 'success'); } catch (err) { toast(err.message, 'error'); }
   });
 }
